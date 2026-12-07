@@ -1,0 +1,19 @@
+{
+  "name": "shanhai-shiji",
+  "version": "1.0.0",
+  "private": true,
+  "description": "大连寻鲜记 · 山海食集 —— 课程作业：多页站点 + Node/Express/SQLite 后端",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": ["seafood", "dalian", "express", "sqlite", "coursework"],
+  "author": "wang",
+  "license": "MIT",
+  "engines": { "node": ">=18" },
+  "dependencies": {
+    "better-sqlite3": "^11.10.0",
+    "express": "^4.21.2"
+  }
+}

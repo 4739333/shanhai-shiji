@@ -1,0 +1,20 @@
+# 依赖
+node_modules/
+
+# 运行时数据库（由 server/db.js 自动生成，不入库；导出文件见 24001060416-王云鹤.sql）
+data/*.db
+data/*.db-wal
+data/*.db-shm
+data/
+
+# 日志与临时文件
+*.log
+npm-debug.log*
+.uploads/
+.workbuddy/
+.DS_Store
+Thumbs.db
+
+# 编辑器
+.vscode/
+.idea/
