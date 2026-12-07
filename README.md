@@ -2,6 +2,7 @@
 
 一间按潮汐排菜单的海边食集的网站。课程作业实现：**9 个前台页面 + 1 个后台管理页 + Node/Express/SQLite 后端**。
 
+- 仓库地址：<https://github.com/4739333/shanhai-shiji>
 - 前台首页 <http://localhost:0416/index.html>
 - 后台管理 <http://localhost:0416/admin.html>
 - 接口自检 <http://localhost:0416/api/health>
