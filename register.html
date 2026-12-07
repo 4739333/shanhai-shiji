@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<!-- 大连寻鲜记 · 山海食集 | 王云鹤 24001060416 | 2026-12
+     页面：注册——逐字段校验、重复手机号提示 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>注册｜大连寻鲜记 · 山海食集</title>
+<meta name="description" content="注册一个账号，收藏当季海货，写下你吃过的。">
+<meta name="theme-color" content="#EFF1EC">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23EFF1EC'/%3E%3Cpath d='M3 20c4.4-3.2 8.8-3.2 13 0s8.6 3.2 13 0' fill='none' stroke='%2316211F' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='11' r='3.4' fill='%23A9761B'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wang_auth">
+  <aside class="wang_auth__aside">
+    <img src="assets/img/article-mountain.jpg" alt="海边的山坡上种着玉米，远处是一线灰绿色的海。">
+    <div class="wang_auth__quote">
+      <p>海边的人吃海，也吃山。这两样凑在一起，才是一顿饭。</p>
+      <span>山与河口　海拔 42 m</span>
+    </div>
+  </aside>
+
+  <main class="wang_auth__main">
+    <div class="wang_auth__box">
+      <a class="wang_brand" href="index.html" style="margin-bottom:36px">
+        <span class="wang_brand__name">山海食集</span>
+        <span class="wang_brand__sub">大连寻鲜记</span>
+      </a>
+      <h1>注册一个</h1>
+      <p>只用手机号，不发广告。注册完可以收藏、评论、查预订。</p>
+
+      <form class="wang_auth__form" id="wang_regForm" novalidate>
+        <div class="wang_field">
+          <label class="wang_label" for="wang_name">称呼</label>
+          <input class="wang_input" id="wang_name" type="text" autocomplete="nickname" placeholder="两到十二个字" required>
+          <p class="wang_err" id="wang_nameErr" aria-live="polite"></p>
+        </div>
+        <div class="wang_field">
+          <label class="wang_label" for="wang_phone">手机号</label>
+          <input class="wang_input" id="wang_phone" type="tel" inputmode="numeric" autocomplete="tel" placeholder="11 位手机号" required>
+          <p class="wang_err" id="wang_phoneErr" aria-live="polite"></p>
+        </div>
+        <div class="wang_field">
+          <label class="wang_label" for="wang_password">密码</label>
+          <input class="wang_input" id="wang_password" type="password" autocomplete="new-password" placeholder="至少 6 位" required>
+          <p class="wang_err" id="wang_passwordErr" aria-live="polite"></p>
+        </div>
+        <div class="wang_field">
+          <label class="wang_label" for="wang_password2">再输一遍密码</label>
+          <input class="wang_input" id="wang_password2" type="password" autocomplete="new-password" placeholder="两次要一样" required>
+          <p class="wang_err" id="wang_password2Err" aria-live="polite"></p>
+        </div>
+        <label class="wang_check"><input type="checkbox" id="wang_agree"> 我愿意收到到港提醒，偶尔一条</label>
+        <p class="wang_formmsg" id="wang_msg" aria-live="polite"></p>
+        <button class="wang_btn wang_btn--solid wang_btn--full" type="submit">注册</button>
+      </form>
+
+      <p class="wang_auth__foot">已经有账号？<a href="login.html">直接登录</a></p>
+    </div>
+  </main>
+</div>
+
+<script src="js/wang_shared.js"></script>
+<script src="js/wang_auth.js"></script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<!-- 大连寻鲜记 · 山海食集 | 王云鹤 24001060416 | 2026-12
+     页面：今日食单（二级）——按主料筛选、售完状态、席位卡片 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>今日食单｜大连寻鲜记 · 山海食集</title>
+<meta name="description" content="今天只有六道菜。菜单跟着到港走，卖完就划掉。">
+<meta name="theme-color" content="#EFF1EC">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23EFF1EC'/%3E%3Cpath d='M3 20c4.4-3.2 8.8-3.2 13 0s8.6 3.2 13 0' fill='none' stroke='%2316211F' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='11' r='3.4' fill='%23A9761B'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="wang_skip" href="#wang_main">跳到主要内容</a>
+
+<header class="wang_nav" id="wang_nav">
+  <div class="wang_wrap wang_nav__in">
+    <a class="wang_brand" href="index.html" aria-label="山海食集首页">
+      <span class="wang_brand__name">山海食集</span>
+      <span class="wang_brand__sub">大连寻鲜记</span>
+    </a>
+    <nav class="wang_nav__links" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="seafood.html">海货</a>
+      <a href="menu.html">食单</a>
+      <a href="notes.html">笔记</a>
+    </nav>
+    <div class="wang_nav__right">
+      <button class="wang_iconbtn" id="wang_searchBtn" aria-label="打开搜索" aria-expanded="false">
+        <svg class="wang_icon" aria-hidden="true"><use href="assets/icons/sprite.svg#i-search"></use></svg>
+      </button>
+      <a class="wang_iconbtn" href="account.html" id="wang_favLink" aria-label="我的收藏">
+        <svg class="wang_icon" aria-hidden="true"><use href="assets/icons/sprite.svg#i-heart"></use></svg>
+      </a>
+      <a class="wang_btn wang_btn--line wang_btn--sm" href="login.html" id="wang_authLink">登录</a>
+      <button class="wang_burger" id="wang_burger" aria-label="打开菜单" aria-expanded="false">
+        <svg class="wang_icon" aria-hidden="true"><use href="assets/icons/sprite.svg#i-menu"></use></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="wang_main">
+  <div class="wang_wrap">
+    <div class="wang_pagehead">
+      <div class="wang_pagehead__meta">
+        <p class="wang_meta">02 ／ 食单</p>
+        <span class="wang_meta" id="wang_today">—</span>
+      </div>
+      <h1 class="wang_h1">今天只有六道</h1>
+      <p class="wang_lead">菜单跟着到港走。卖完的那道会划掉，明天不一定有。分量都是一人份，两个人来建议点四道。</p>
+    </div>
+
+    <div class="wang_toolbar">
+      <div class="wang_chips" id="wang_chips" role="group" aria-label="按主料筛选">
+        <button class="wang_chip wang_is-on" data-wang_zone="" aria-pressed="true">全部</button>
+        <button class="wang_chip" data-wang_zone="deep" aria-pressed="false">深水礁</button>
+        <button class="wang_chip" data-wang_zone="shallow" aria-pressed="false">浅海砂底</button>
+        <button class="wang_chip" data-wang_zone="raft" aria-pressed="false">筏养区</button>
+        <button class="wang_chip" data-wang_zone="mountain" aria-pressed="false">山与河口</button>
+      </div>
+      <p class="wang_count" id="wang_count">正在加载…</p>
+    </div>
+
+    <div class="wang_menu">
+      <div class="wang_menulist" id="wang_menulist"></div>
+      <aside class="wang_sidecard">
+        <p class="wang_meta">今日到港</p>
+        <h3 style="margin-top:8px" id="wang_arrivals">— 种</h3>
+        <p class="wang_hint" style="margin-top:8px">冰台在门口，按当日价称重，可以代杀代清理。</p>
+        <div class="wang_tagrow" style="margin-top:16px">
+          <span class="wang_tag">水温 8.4°C</span>
+          <span class="wang_tag">盐度 31.2‰</span>
+          <span class="wang_tag wang_tag--season">晚市余 6 席</span>
+        </div>
+        <hr style="border:0;border-top:1px solid var(--wang_line2);margin:22px 0">
+        <p class="wang_meta">晚间席位</p>
+        <div class="wang_seats" aria-hidden="true">
+          <span class="wang_seat wang_is-taken"></span><span class="wang_seat wang_is-taken"></span><span class="wang_seat wang_is-taken"></span><span class="wang_seat wang_is-taken"></span><span class="wang_seat wang_is-taken"></span><span class="wang_seat wang_is-taken"></span><span class="wang_seat"></span><span class="wang_seat"></span><span class="wang_seat"></span><span class="wang_seat"></span><span class="wang_seat"></span><span class="wang_seat"></span>
+        </div>
+        <a class="wang_btn wang_btn--solid wang_btn--full" href="index.html#book">留一张桌</a>
+        <p class="wang_hint" style="margin-top:12px">或打 0411 8266 0411，上午十点后有人接。</p>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<footer class="wang_footer">
+  <div class="wang_wrap">
+    <div class="wang_footer__grid">
+      <div>
+        <p class="wang_footer__name">山海食集</p>
+        <p class="wang_footer__tag">大连寻鲜记　顺着潮水吃饭</p>
+        <p class="wang_meta">38°52′N 121°38′E</p>
+      </div>
+      <div class="wang_footer__col">
+        <p class="wang_footer__h">逛</p>
+        <a href="seafood.html">海货</a>
+        <a href="menu.html">食单</a>
+        <a href="notes.html">渔港笔记</a>
+      </div>
+      <div class="wang_footer__col">
+        <p class="wang_footer__h">到店</p>
+        <p>中山区滨海东路 12 号</p>
+        <p>0411 8266 0411</p>
+        <p>周二至周日 11:00—21:00</p>
+      </div>
+      <div class="wang_footer__col">
+        <p class="wang_footer__h">账号</p>
+        <a href="login.html">登录</a>
+        <a href="register.html">注册</a>
+        <a href="account.html">我的</a>
+        <a href="admin.html">后台</a>
+      </div>
+    </div>
+    <div class="wang_footer__bottom">
+      <span>© 2026 大连寻鲜记 · 山海食集</span>
+      <span>本页为课程作业演示，菜品、价格与数据为虚构</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/wang_shared.js"></script>
+<script src="js/wang_menu.js"></script>
+</body>
+</html>

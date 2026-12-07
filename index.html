@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<!-- 大连寻鲜记 · 山海食集 | 王云鹤 24001060416 | 2026-12
+     页面：首页（一级）——首屏、本周到港轮播、潮间带分区、食单预览、笔记、留位 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大连寻鲜记 · 山海食集｜顺着潮水吃饭</title>
+<meta name="description" content="大连老虎滩的一间海边食集。三十七条船，四座渔港，菜单按当日到港改写。白天是铺子，晚上十二席。">
+<meta property="og:title" content="大连寻鲜记 · 山海食集">
+<meta property="og:description" content="海什么时候鲜，我们就什么时候开饭。">
+<meta property="og:image" content="assets/img/hero-port.jpg">
+<meta name="theme-color" content="#EFF1EC">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23EFF1EC'/%3E%3Cpath d='M3 20c4.4-3.2 8.8-3.2 13 0s8.6 3.2 13 0' fill='none' stroke='%2316211F' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='11' r='3.4' fill='%23A9761B'/%3E%3C/svg%3E">
+<link rel="preload" as="image" href="assets/img/hero-port.jpg">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="wang_skip" href="#wang_main">跳到主要内容</a>
+
+<header class="wang_nav" id="wang_nav">
+  <div class="wang_wrap wang_nav__in">
+    <a class="wang_brand" href="index.html" aria-label="山海食集首页">
+      <span class="wang_brand__name">山海食集</span>
+      <span class="wang_brand__sub">大连寻鲜记</span>
+    </a>
+    <nav class="wang_nav__links" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="seafood.html">海货</a>
+      <a href="menu.html">食单</a>
+      <a href="notes.html">笔记</a>
+    </nav>
+    <div class="wang_nav__right">
+      <button class="wang_iconbtn" id="wang_searchBtn" aria-label="打开搜索" aria-expanded="false">
+        <svg class="wang_icon" aria-hidden="true"><use href="assets/icons/sprite.svg#i-search"></use></svg>
+      </button>
+      <a class="wang_iconbtn" href="account.html" id="wang_favLink" aria-label="我的收藏">
+        <svg class="wang_icon" aria-hidden="true"><use href="assets/icons/sprite.svg#i-heart"></use></svg>
+      </a>
+      <a class="wang_btn wang_btn--line wang_btn--sm" href="login.html" id="wang_authLink">登录</a>
+      <button class="wang_burger" id="wang_burger" aria-label="打开菜单" aria-expanded="false">
+        <svg class="wang_icon" aria-hidden="true"><use href="assets/icons/sprite.svg#i-menu"></use></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="wang_main">
+
+  <section class="wang_hero">
+    <div class="wang_hero__media">
+      <img class="wang_hero__img" src="assets/img/hero-port.jpg" width="1530" height="960" alt="清晨的老虎滩渔港，湿石码头上一排木箱装着紫海胆和扇贝，远处泊着一条蓝色木船，海面平静，天光灰白。">
+      <div class="wang_hero__veil"></div>
+      <div class="wang_wrap wang_hero__in">
+        <div class="wang_hero__text">
+          <p class="wang_hero__eyebrow"><span class="wang_dot"></span>大连 · 老虎滩渔港　今日高潮 11:26</p>
+          <h1>海什么时候鲜，<br>我们就什么时候开饭。</h1>
+          <p class="wang_hero__sub">一间按潮汐排菜单的海边食集。三十七条船，四座渔港，凌晨到港什么，中午就做什么。</p>
+          <div class="wang_hero__actions">
+            <a class="wang_btn wang_btn--solid" href="menu.html">看今日食单
+              <svg class="wang_icon" aria-hidden="true"><use href="assets/icons/sprite.svg#i-arrow-right"></use></svg>
+            </a>
+            <a class="wang_btn wang_btn--text" href="seafood.html">逛海货</a>
+          </div>
+        </div>
+      </div>
+      <div class="wang_hero__cap">
+        <span><b>05:40</b>　老虎滩渔港 · 3 号泊位</span>
+        <span><b>水温</b> 8.4°C　<b>盐度</b> 31.2‰</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wang_marquee">
+    <div class="wang_wrap wang_marquee__in">
+      <div class="wang_marquee__item"><span>低潮</span><b>05:12</b></div>
+      <div class="wang_marquee__item"><span>高潮</span><b>11:26</b></div>
+      <div class="wang_marquee__item"><span>低潮</span><b>17:48</b></div>
+      <div class="wang_marquee__item"><span>今日到港</span><b id="wang_arrivalCount">— 种</b></div>
+      <div class="wang_marquee__item"><span>晚间余位</span><b>6 / 12</b></div>
+    </div>
+  </div>
+
+  <section class="wang_section" id="arrivals">
+    <div class="wang_wrap">
+      <div class="wang_sechead">
+        <div class="wang_sechead__side">
+          <p class="wang_meta">01 ／ 本周到港</p>
+          <p class="wang_meta" id="wang_today">—</p>
+        </div>
+        <div class="wang_sechead__body">
+          <div class="wang_pagehead__row">
+            <div>
+              <h2 class="wang_h2">这周到港的</h2>
+              <p class="wang_lead">每天凌晨靠港，卖完就没了。带“当季”的，是这几天最该吃的。左右翻看，或者去海货页按水深筛。</p>
+            </div>
+            <div class="wang_carousel__nav">
+              <button class="wang_carousel__btn" id="wang_prev" aria-label="上一组">
+                <svg class="wang_icon" aria-hidden="true"><use href="assets/icons/sprite.svg#i-arrow-left"></use></svg>
+              </button>
+              <button class="wang_carousel__btn" id="wang_next" aria-label="下一组">
+                <svg class="wang_icon" aria-hidden="true"><use href="assets/icons/sprite.svg#i-arrow-right"></use></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="wang_carousel" id="wang_carousel">
+        <div class="wang_carousel__vps">
+          <div class="wang_carousel__track" id="wang_track">
+            <div class="wang_card"><div class="wang_card__media wang_skeleton" style="aspect-ratio:4/3"></div></div>
+            <div class="wang_card"><div class="wang_card__media wang_skeleton" style="aspect-ratio:4/3"></div></div>
+            <div class="wang_card"><div class="wang_card__media wang_skeleton" style="aspect-ratio:4/3"></div></div>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:24px">
+          <div class="wang_dots" id="wang_dots"></div>
+          <a class="wang_link" href="seafood.html">看全部海货
+            <svg class="wang_icon wang_icon--sm" aria-hidden="true"><use href="assets/icons/sprite.svg#i-arrow-right"></use></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wang_section wang_section--line" id="tidal">
+    <div class="wang_wrap">
+      <div class="wang_sechead">
+        <div class="wang_sechead__side"><p class="wang_meta">02 ／ 潮间带</p></div>
+        <div class="wang_sechead__body">
+          <h2 class="wang_h2">从礁石走到四十米深</h2>
+          <p class="wang_lead">大连的海不深，但分层清楚。点一条带，看这个带住着什么、这个月该吃什么。</p>
+        </div>
+      </div>
+
+      <figure class="wang_fig">
+        <div class="wang_fig__plot">
+          <svg viewBox="0 40 1200 400" role="img" aria-labelledby="wang_secTitle wang_secDesc">
+            <title id="wang_secTitle">老虎滩至獐子岛的海岸剖面图</title>
+            <desc id="wang_secDesc">从左到右依次是山与河口、礁石潮间带、浅海砂底、筏养区、深水礁五个带，水深由零米下降到三十米。</desc>
+            <defs>
+              <clipPath id="wang_clipSea"><path d="M300 168 H1200 V378 C1150 376 1090 370 1040 364 C980 356 920 346 860 336 C800 326 750 318 690 308 C640 300 590 294 540 284 C500 276 460 268 424 254 C390 240 360 215 326 192 Z"/></clipPath>
+              <clipPath id="wang_clipLand"><path d="M0 152 C40 140 70 120 96 96 C118 76 140 64 160 66 C186 68 202 88 216 112 C236 146 262 162 300 168 L326 236 C330 280 322 360 312 440 L0 440 Z"/></clipPath>
+              <pattern id="wang_strata" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(38)"><line x1="0" y1="0" x2="0" y2="7" stroke="#2E4B47" stroke-opacity="0.16" stroke-width="1"/></pattern>
+            </defs>
+
+            <g clip-path="url(#wang_clipSea)">
+              <rect x="300" y="168" width="900" height="272" fill="#2E4B47" opacity="0.05"/>
+              <rect x="300" y="248" width="900" height="90" fill="#2E4B47" opacity="0.09"/>
+              <rect x="300" y="330" width="900" height="110" fill="#2E4B47" opacity="0.14"/>
+            </g>
+
+            <path d="M0 152 C40 140 70 120 96 96 C118 76 140 64 160 66 C186 68 202 88 216 112 C236 146 262 162 300 168 L326 236 C330 280 322 360 312 440 L0 440 Z" fill="#2E4B47" opacity="0.09"/>
+            <path d="M0 152 C40 140 70 120 96 96 C118 76 140 64 160 66 C186 68 202 88 216 112 C236 146 262 162 300 168" fill="none" stroke="#16211F" stroke-opacity="0.55" stroke-width="1.2"/>
+            <g clip-path="url(#wang_clipLand)" stroke="#2E4B47" stroke-opacity="0.18" stroke-width="1" fill="none">
+              <path d="M-20 210 C30 196 60 170 92 140 C120 114 146 100 170 100"/>
+              <path d="M-20 250 C34 238 70 214 104 184 C132 160 160 146 190 146"/>
+              <path d="M-20 296 C40 284 84 262 120 234 C152 210 182 198 214 200"/>
+              <path d="M-20 344 C46 334 96 314 136 288 C172 264 206 254 244 258"/>
+            </g>
+            <g stroke="#16211F" stroke-opacity="0.62" stroke-width="1.2" fill="none" stroke-linecap="round">
+              <path d="M78 118 v-12 M70 110 h16 M72 104 h12 M74 98 h8"/>
+              <path d="M112 92 v-14 M103 83 h18 M105 76 h14 M107 69 h10"/>
+              <path d="M146 72 v-12 M138 65 h16 M140 58 h12"/>
+              <path d="M200 108 v-11 M192 101 h16 M194 95 h12"/>
+            </g>
+
+            <path d="M326 192 C360 215 390 240 424 254 C460 268 500 276 540 284 C590 294 640 300 690 308 C750 318 800 326 860 336 C920 346 980 356 1040 364 C1090 370 1150 376 1200 378 L1200 440 L306 440 Z" fill="url(#wang_strata)"/>
+            <path d="M326 192 C360 215 390 240 424 254 C460 268 500 276 540 284 C590 294 640 300 690 308 C750 318 800 326 860 336 C920 346 980 356 1040 364 C1090 370 1150 376 1200 378" fill="none" stroke="#16211F" stroke-opacity="0.5" stroke-width="1.2"/>
+
+            <g clip-path="url(#wang_clipSea)" stroke="#2E4B47" stroke-opacity="0.3" stroke-width="1" stroke-dasharray="2 7">
+              <line x1="300" y1="210" x2="1200" y2="210"/>
+              <line x1="300" y1="250" x2="1200" y2="250"/>
+              <line x1="300" y1="330" x2="1200" y2="330"/>
+            </g>
+            <g font-family="'Noto Sans Mono', monospace" font-size="10" fill="#2E4B47" fill-opacity="0.75" text-anchor="end">
+              <text x="1194" y="205">−5 m</text><text x="1194" y="245">−10 m</text><text x="1194" y="325">−20 m</text>
+            </g>
+
+            <g clip-path="url(#wang_clipSea)" stroke="#16211F" stroke-opacity="0.22" stroke-width="1" stroke-dasharray="3 6">
+              <line x1="420" y1="168" x2="420" y2="440"/><line x1="650" y1="168" x2="650" y2="440"/><line x1="880" y1="168" x2="880" y2="440"/>
+            </g>
+
+            <line x1="300" y1="168" x2="1200" y2="168" stroke="#2E4B47" stroke-opacity="0.55" stroke-width="1.4"/>
+            <g stroke="#2E4B47" stroke-opacity="0.4" stroke-width="1.2" fill="none" stroke-linecap="round">
+              <path d="M348 168 q7 -5 14 0"/><path d="M412 168 q7 -5 14 0"/><path d="M468 168 q7 -5 14 0"/><path d="M524 168 q7 -5 14 0"/>
+              <path d="M586 168 q7 -5 14 0"/><path d="M646 168 q7 -5 14 0"/><path d="M902 168 q7 -5 14 0"/><path d="M964 168 q7 -5 14 0"/>
+              <path d="M1026 168 q7 -5 14 0"/><path d="M1088 168 q7 -5 14 0"/><path d="M1150 168 q7 -5 14 0"/>
+            </g>
+
+            <g clip-path="url(#wang_clipSea)">
+              <g stroke="#16211F" stroke-opacity="0.38" stroke-width="1" fill="none">
+                <line x1="690" y1="164" x2="860" y2="164"/>
+                <line x1="705" y1="164" x2="705" y2="300"/><line x1="745" y1="164" x2="745" y2="304"/>
+                <line x1="785" y1="164" x2="785" y2="310"/><line x1="825" y1="164" x2="825" y2="316"/>
+                <line x1="705" y1="200" x2="745" y2="200"/><line x1="745" y1="240" x2="785" y2="240"/><line x1="785" y1="278" x2="825" y2="278"/>
+              </g>
+              <g fill="#F7F8F4" stroke="#2E4B47" stroke-opacity="0.7" stroke-width="1.1">
+                <circle cx="690" cy="164" r="3.4"/><circle cx="750" cy="164" r="3.4"/><circle cx="810" cy="164" r="3.4"/><circle cx="860" cy="164" r="3.4"/>
+              </g>
+              <g fill="none" stroke="#2E4B47" stroke-opacity="0.55" stroke-width="1">
+                <circle cx="705" cy="300" r="3"/><circle cx="745" cy="304" r="3"/><circle cx="785" cy="310" r="3"/><circle cx="825" cy="316" r="3"/>
+                <circle cx="725" cy="262" r="2.6"/><circle cx="805" cy="286" r="2.6"/>
+              </g>
+            </g>
+
+            <g clip-path="url(#wang_clipSea)" stroke="#2E4B47" stroke-opacity="0.45" stroke-width="1.3" fill="none" stroke-linecap="round">
+              <path d="M912 344 c-8 -22 8 -34 -2 -56 c-8 -18 6 -28 0 -44"/>
+              <path d="M948 350 c8 -24 -8 -36 2 -58 c8 -18 -6 -30 0 -46"/>
+              <path d="M986 356 c-8 -26 8 -38 -2 -62 c-8 -18 6 -28 0 -46"/>
+              <path d="M1024 360 c8 -24 -8 -38 2 -60 c8 -18 -6 -28 0 -44"/>
+              <path d="M1062 364 c-8 -26 8 -40 -2 -64 c-8 -18 6 -26 0 -44"/>
+              <path d="M1100 366 c8 -24 -8 -40 2 -62 c8 -18 -6 -26 0 -42"/>
+            </g>
+
+            <g fill="none" stroke="#2E4B47" stroke-opacity="0.55" stroke-width="1.2">
+              <path d="M470 226 q11 -7 22 0 q-11 7 -22 0 Z M470 226 l-7 -5 v10 Z"/>
+              <path d="M512 246 q9 -6 18 0 q-9 6 -18 0 Z M512 246 l-6 -4 v8 Z"/>
+              <path d="M936 300 q12 -7 24 0 q-12 7 -24 0 Z M936 300 l-8 -5 v10 Z"/>
+            </g>
+            <g fill="none" stroke="#2E4B47" stroke-opacity="0.4" stroke-width="1">
+              <path d="M452 264 a6 6 0 0 1 12 0"/><path d="M498 272 a5 5 0 0 1 10 0"/><path d="M552 284 a6 6 0 0 1 12 0"/><path d="M596 292 a5 5 0 0 1 10 0"/>
+            </g>
+
+            <g class="wang_zones">
+              <g class="wang_zone" data-zone="mountain">
+                <g clip-path="url(#wang_clipLand)"><rect class="wang_zone__band" x="0" y="66" width="300" height="374" fill="#A9761B"/></g>
+                <rect x="0" y="66" width="300" height="374" fill="transparent"/>
+                <g class="wang_zone__chip"><rect x="34" y="150" width="30" height="20" rx="4" fill="#F7F8F4" stroke="#16211F" stroke-opacity="0.25"/><text x="49" y="164" text-anchor="middle" font-family="'Noto Sans Mono', monospace" font-size="10.5" fill="#55625E">05</text></g>
+                <g class="wang_zone__name"><rect x="28" y="118" width="106" height="22" rx="4" fill="#EFF1EC"/><text x="81" y="133" text-anchor="middle" font-size="12" fill="#16211F">山与河口</text></g>
+              </g>
+              <g class="wang_zone wang_is-active" data-zone="intertidal">
+                <g clip-path="url(#wang_clipSea)"><rect class="wang_zone__band" x="300" y="168" width="120" height="272" fill="#A9761B"/></g>
+                <rect x="300" y="168" width="120" height="272" fill="transparent"/>
+                <g class="wang_zone__chip"><rect x="345" y="150" width="30" height="20" rx="4" fill="#F7F8F4" stroke="#16211F" stroke-opacity="0.25"/><text x="360" y="164" text-anchor="middle" font-family="'Noto Sans Mono', monospace" font-size="10.5" fill="#55625E">01</text></g>
+                <g class="wang_zone__name"><rect x="307" y="118" width="106" height="22" rx="4" fill="#EFF1EC"/><text x="360" y="133" text-anchor="middle" font-size="12" fill="#16211F">礁石潮间带</text></g>
+              </g>
+              <g class="wang_zone" data-zone="shallow">
+                <g clip-path="url(#wang_clipSea)"><rect class="wang_zone__band" x="420" y="168" width="230" height="272" fill="#A9761B"/></g>
+                <rect x="420" y="168" width="230" height="272" fill="transparent"/>
+                <g class="wang_zone__chip"><rect x="520" y="150" width="30" height="20" rx="4" fill="#F7F8F4" stroke="#16211F" stroke-opacity="0.25"/><text x="535" y="164" text-anchor="middle" font-family="'Noto Sans Mono', monospace" font-size="10.5" fill="#55625E">02</text></g>
+                <g class="wang_zone__name"><rect x="482" y="118" width="106" height="22" rx="4" fill="#EFF1EC"/><text x="535" y="133" text-anchor="middle" font-size="12" fill="#16211F">浅海砂底</text></g>
+              </g>
+              <g class="wang_zone" data-zone="raft">
+                <g clip-path="url(#wang_clipSea)"><rect class="wang_zone__band" x="650" y="168" width="230" height="272" fill="#A9761B"/></g>
+                <rect x="650" y="168" width="230" height="272" fill="transparent"/>
+                <g class="wang_zone__chip"><rect x="750" y="150" width="30" height="20" rx="4" fill="#F7F8F4" stroke="#16211F" stroke-opacity="0.25"/><text x="765" y="164" text-anchor="middle" font-family="'Noto Sans Mono', monospace" font-size="10.5" fill="#55625E">03</text></g>
+                <g class="wang_zone__name"><rect x="712" y="118" width="106" height="22" rx="4" fill="#EFF1EC"/><text x="765" y="133" text-anchor="middle" font-size="12" fill="#16211F">筏养区</text></g>
+              </g>
+              <g class="wang_zone" data-zone="deep">
+                <g clip-path="url(#wang_clipSea)"><rect class="wang_zone__band" x="880" y="168" width="320" height="272" fill="#A9761B"/></g>
+                <rect x="880" y="168" width="320" height="272" fill="transparent"/>
+                <g class="wang_zone__chip"><rect x="1025" y="150" width="30" height="20" rx="4" fill="#F7F8F4" stroke="#16211F" stroke-opacity="0.25"/><text x="1040" y="164" text-anchor="middle" font-family="'Noto Sans Mono', monospace" font-size="10.5" fill="#55625E">04</text></g>
+                <g class="wang_zone__name"><rect x="987" y="118" width="106" height="22" rx="4" fill="#EFF1EC"/><text x="1040" y="133" text-anchor="middle" font-size="12" fill="#16211F">深水礁</text></g>
+              </g>
+            </g>
+
+            <rect x="606" y="404" width="270" height="26" fill="#F7F8F4" opacity="0.92"/>
+            <g font-family="'Noto Sans Mono', monospace" font-size="10" fill="#16211F" fill-opacity="0.5">
+              <text x="620" y="428">0</text><text x="740" y="428">25</text><text x="860" y="428">50 m</text>
+              <line x1="620" y1="418" x2="860" y2="418" stroke="#16211F" stroke-opacity="0.28"/>
+              <line x1="620" y1="414" x2="620" y2="422" stroke="#16211F" stroke-opacity="0.28"/>
+              <line x1="740" y1="414" x2="740" y2="422" stroke="#16211F" stroke-opacity="0.28"/>
+              <line x1="860" y1="414" x2="860" y2="422" stroke="#16211F" stroke-opacity="0.28"/>
+              <text x="1194" y="428" text-anchor="end">剖面 A—A′　示意</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption class="wang_fig__cap"><span>图 01　老虎滩至獐子岛，海岸剖面示意</span><span>水深为平均低潮位起算</span></figcaption>
+      </figure>
+
+      <div class="wang_zonetabs" id="wang_zonetabs" role="tablist" aria-label="按水深选择"></div>
+      <div class="wang_zonepanel" id="wang_zonepanel">
+        <div>
+          <h3 class="wang_h3" id="wang_zoneName">礁石潮间带</h3>
+          <p class="wang_zonepanel__note" id="wang_zoneNote">落潮时露出来两个小时。采它要算准潮时，走慢了就被水堵在礁石上。</p>
+          <dl class="wang_datalist" id="wang_zoneData"></dl>
+        </div>
+        <div>
+          <div class="wang_tagrow" style="margin-bottom:14px"><span class="wang_tag wang_tag--season" id="wang_zoneDepth">0 至 −2 m</span></div>
+          <div class="wang_zoneitems" id="wang_zoneItems"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="wang_section wang_section--line" id="menu-preview">
+    <div class="wang_wrap">
+      <div class="wang_sechead">
+        <div class="wang_sechead__side"><p class="wang_meta">03 ／ 今日食单</p></div>
+        <div class="wang_sechead__body">
+          <div class="wang_pagehead__row">
+            <div>
+              <h2 class="wang_h2">今天只有六道</h2>
+              <p class="wang_lead">菜单跟着到港走。卖完的那道会划掉，明天不一定有。</p>
+            </div>
+            <a class="wang_link" href="menu.html">看整份食单
+              <svg class="wang_icon wang_icon--sm" aria-hidden="true"><use href="assets/icons/sprite.svg#i-arrow-right"></use></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="wang_menu">
+        <div class="wang_menulist" id="wang_menuList"></div>
+        <aside class="wang_sidecard">
+          <p class="wang_meta">晚间席位</p>
+          <h3 style="margin-top:8px">十二席，今日余六</h3>
+          <div class="wang_seats" aria-hidden="true">
+            <span class="wang_seat wang_is-taken"></span><span class="wang_seat wang_is-taken"></span><span class="wang_seat wang_is-taken"></span><span class="wang_seat wang_is-taken"></span><span class="wang_seat wang_is-taken"></span><span class="wang_seat wang_is-taken"></span><span class="wang_seat"></span><span class="wang_seat"></span><span class="wang_seat"></span><span class="wang_seat"></span><span class="wang_seat"></span><span class="wang_seat"></span>
+          </div>
+          <p class="wang_hint">留位保留到 17:15，过时把位子给门口等的人。</p>
+          <a class="wang_btn wang_btn--solid wang_btn--full" href="#book" style="margin-top:18px">留一张桌</a>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="wang_section wang_section--line" id="notes-preview">
+    <div class="wang_wrap">
+      <div class="wang_sechead">
+        <div class="wang_sechead__side"><p class="wang_meta">04 ／ 渔港笔记</p></div>
+        <div class="wang_sechead__body">
+          <div class="wang_pagehead__row">
+            <div>
+              <h2 class="wang_h2">写在水上的事</h2>
+              <p class="wang_lead">船什么时候走、鱼什么时候肥、哪片礁今年空了，都记在这里。</p>
+            </div>
+            <a class="wang_link" href="notes.html">全部笔记
+              <svg class="wang_icon wang_icon--sm" aria-hidden="true"><use href="assets/icons/sprite.svg#i-arrow-right"></use></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="wang_grid wang_grid--2" id="wang_notes"></div>
+    </div>
+  </section>
+
+  <section class="wang_section wang_section--line" id="book">
+    <div class="wang_wrap">
+      <div class="wang_book">
+        <div>
+          <p class="wang_meta">05 ／ 留位</p>
+          <h2 class="wang_h2" style="margin-top:12px">今晚的席位</h2>
+          <p class="wang_lead" style="margin-top:16px;max-width:26em">晚上只有十二席，两张长桌。留位保留到 17:15，过时我们把位子给门口等的人。</p>
+          <dl class="wang_infolist">
+            <div><dt>地址</dt><dd>中山区滨海东路 12 号<br>老虎滩渔港西门往南 80 米</dd></div>
+            <div><dt>营业</dt><dd>周二至周日 11:00—14:00<br>17:00—21:00　周一休</dd></div>
+            <div><dt>电话</dt><dd>0411 8266 0411</dd></div>
+          </dl>
+        </div>
+        <form class="wang_bookform" id="wang_bookForm" novalidate>
+          <div class="wang_field">
+            <label class="wang_label" for="wang_bdate">日期</label>
+            <input class="wang_input" type="date" id="wang_bdate" name="date" required>
+            <p class="wang_err" id="wang_bdateErr" aria-live="polite"></p>
+          </div>
+          <div class="wang_formgrid" style="gap:14px">
+            <div class="wang_field">
+              <label class="wang_label" for="wang_bguests">人数</label>
+              <select class="wang_select" id="wang_bguests">
+                <option value="2">2 位</option><option value="3">3 位</option><option value="4">4 位</option>
+                <option value="5">5 位</option><option value="6">6 位</option><option value="8">8 位</option>
+              </select>
+            </div>
+            <div class="wang_field">
+              <label class="wang_label" for="wang_bslot">时段</label>
+              <select class="wang_select" id="wang_bslot">
+                <option value="17:30">17:30　余 4</option>
+                <option value="18:30" selected>18:30　余 2</option>
+                <option value="19:30">19:30　已满</option>
+              </select>
+            </div>
+          </div>
+          <div class="wang_field">
+            <label class="wang_label" for="wang_bphone">手机号</label>
+            <input class="wang_input" type="tel" id="wang_bphone" inputmode="numeric" placeholder="留一个能收到短信的号" required>
+            <p class="wang_err" id="wang_bphoneErr" aria-live="polite"></p>
+          </div>
+          <div class="wang_field">
+            <label class="wang_label" for="wang_bnote">忌口或别的要求<em>选填</em></label>
+            <input class="wang_input" type="text" id="wang_bnote" placeholder="比如：一位不吃贝类">
+          </div>
+          <button class="wang_btn wang_btn--solid wang_btn--full" type="submit">确认留位</button>
+          <p class="wang_hint">提交后店里会发一条短信，凭手机号入座。不收费，不预付。</p>
+        </form>
+        <div class="wang_bookdone" id="wang_bookDone" hidden>
+          <span style="color:var(--wang_ok)"><svg class="wang_icon wang_icon--lg" aria-hidden="true"><use href="assets/icons/sprite.svg#i-check"></use></svg></span>
+          <h3 class="wang_h3" tabindex="-1">位子留好了</h3>
+          <p class="wang_meta" id="wang_bookLine" style="font-size:12.5px;line-height:2;color:var(--wang_ink)"></p>
+          <p class="wang_hint">改时间或人数，打 0411 8266 0411。当天 15:00 前可退。</p>
+          <button class="wang_btn wang_btn--line" type="button" id="wang_bookAgain">再改一下</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="wang_footer">
+  <div class="wang_wrap">
+    <div class="wang_footer__grid">
+      <div>
+        <p class="wang_footer__name">山海食集</p>
+        <p class="wang_footer__tag">大连寻鲜记　顺着潮水吃饭</p>
+        <p class="wang_meta">38°52′N 121°38′E</p>
+      </div>
+      <div class="wang_footer__col">
+        <p class="wang_footer__h">逛</p>
+        <a href="seafood.html">海货</a>
+        <a href="menu.html">食单</a>
+        <a href="notes.html">渔港笔记</a>
+      </div>
+      <div class="wang_footer__col">
+        <p class="wang_footer__h">到店</p>
+        <p>中山区滨海东路 12 号</p>
+        <p>0411 8266 0411</p>
+        <p>周二至周日 11:00—21:00</p>
+      </div>
+      <div class="wang_footer__col">
+        <p class="wang_footer__h">账号</p>
+        <a href="login.html">登录</a>
+        <a href="register.html">注册</a>
+        <a href="account.html">我的</a>
+        <a href="admin.html">后台</a>
+      </div>
+    </div>
+    <div class="wang_footer__bottom">
+      <span>© 2026 大连寻鲜记 · 山海食集</span>
+      <span>本页为课程作业演示，菜品、价格与数据为虚构</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/wang_shared.js"></script>
+<script src="js/wang_home.js"></script>
+</body>
+</html>

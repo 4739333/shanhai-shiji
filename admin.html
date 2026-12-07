@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<!-- 大连寻鲜记 · 山海食集 | 王云鹤 24001060416 | 2026-12
+     页面：后台管理——仪表盘；海货与食单 / 笔记 / 用户三个实体完整增删改查；评论审核、预订确认 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>后台管理｜大连寻鲜记 · 山海食集</title>
+<meta name="description" content="海货、食单、笔记、用户、评论与预订的后台管理。">
+<meta name="theme-color" content="#16211F">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23EFF1EC'/%3E%3Cpath d='M3 20c4.4-3.2 8.8-3.2 13 0s8.6 3.2 13 0' fill='none' stroke='%2316211F' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='11' r='3.4' fill='%23A9761B'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="wang_admin">
+  <aside class="wang_admin__side">
+    <div class="wang_admin__brand">
+      <b>山海食集</b><span>ADMIN</span>
+    </div>
+    <nav class="wang_admin__nav" aria-label="后台导航">
+      <button class="wang_is-on" data-wang_view="dash">
+        <svg class="wang_icon wang_icon--sm" aria-hidden="true"><use href="assets/icons/sprite.svg#i-chart"></use></svg>仪表盘
+      </button>
+      <button data-wang_view="items">
+        <svg class="wang_icon wang_icon--sm" aria-hidden="true"><use href="assets/icons/sprite.svg#i-box"></use></svg>海货与食单<i id="wang_navItems">0</i>
+      </button>
+      <button data-wang_view="notes">
+        <svg class="wang_icon wang_icon--sm" aria-hidden="true"><use href="assets/icons/sprite.svg#i-note"></use></svg>笔记<i id="wang_navNotes">0</i>
+      </button>
+      <button data-wang_view="users">
+        <svg class="wang_icon wang_icon--sm" aria-hidden="true"><use href="assets/icons/sprite.svg#i-users"></use></svg>用户<i id="wang_navUsers">0</i>
+      </button>
+      <button data-wang_view="comments">
+        <svg class="wang_icon wang_icon--sm" aria-hidden="true"><use href="assets/icons/sprite.svg#i-comment"></use></svg>评论<i id="wang_navComments">0</i>
+      </button>
+      <button data-wang_view="bookings">
+        <svg class="wang_icon wang_icon--sm" aria-hidden="true"><use href="assets/icons/sprite.svg#i-calendar"></use></svg>预订<i id="wang_navBookings">0</i>
+      </button>
+    </nav>
+    <div class="wang_admin__sidefoot">
+      <span id="wang_adminName">—</span>
+      <a href="index.html">回前台 →</a>
+      <button type="button" id="wang_adminLogout" style="text-align:left;color:inherit">退出登录</button>
+    </div>
+  </aside>
+
+  <main class="wang_admin__main">
+    <header class="wang_admin__head">
+      <div>
+        <h1 id="wang_adminTitle">仪表盘</h1>
+        <p id="wang_adminSub">今天的到港、评论和订位</p>
+      </div>
+      <div style="display:flex;gap:8px">
+        <a class="wang_btn wang_btn--line wang_btn--sm" href="seafood.html" target="_blank" rel="noopener">看前台</a>
+        <button class="wang_btn wang_btn--solid wang_btn--sm" id="wang_refresh">刷新</button>
+      </div>
+    </header>
+
+    <!-- 仪表盘 -->
+    <section id="wang_view_dash">
+      <div class="wang_stats">
+        <div class="wang_stat"><b id="wang_s_items">—</b><span>海货与食单</span></div>
+        <div class="wang_stat"><b id="wang_s_notes">—</b><span>笔记</span></div>
+        <div class="wang_stat"><b id="wang_s_comments">—</b><span>评论</span></div>
+        <div class="wang_stat"><b id="wang_s_bookings">—</b><span>待确认预订</span></div>
+      </div>
+      <div class="wang_admin__grid">
+        <div class="wang_admin__card">
+          <h3>最近的预订</h3>
+          <div id="wang_recentBookings"></div>
+        </div>
+        <div class="wang_admin__card">
+          <h3>最近的评论</h3>
+          <div id="wang_recentComments"></div>
+        </div>
+      </div>
+      <div class="wang_admin__card" style="margin-top:20px">
+        <h3>分区分布</h3>
+        <p class="wang_hint" style="margin-bottom:14px">每个水深带上了多少样东西，条形按最大值等比。</p>
+        <div id="wang_zones"></div>
+      </div>
+      <div class="wang_admin__card" style="margin-top:20px">
+        <h3>说明</h3>
+        <p class="wang_hint">后台管理三个完整实体（海货与食单、笔记、用户），每个都能增删改查，带搜索和分页。评论与预订做审核。所有 <code>/api/admin/*</code> 接口未登录返回 401，非管理员返回 403。</p>
+      </div>
+    </section>
+
+    <!-- 实体一 -->
+    <section id="wang_view_items" hidden>
+      <div class="wang_toolbar wang_toolbar--admin">
+        <div class="wang_chips" id="wang_itemFilter">
+          <button class="wang_chip wang_is-on" data-wang_type="" aria-pressed="true">全部</button>
+          <button class="wang_chip" data-wang_type="catch" aria-pressed="false">海货</button>
+          <button class="wang_chip" data-wang_type="dish" aria-pressed="false">食单</button>
+        </div>
+        <div class="wang_toolbar__right">
+          <label class="wang_search-inline">
+            <svg class="wang_icon wang_icon--sm" aria-hidden="true"><use href="assets/icons/sprite.svg#i-search"></use></svg>
+            <input type="search" id="wang_itemQ" placeholder="搜名字、别名、风味" aria-label="搜索条目">
+          </label>
+          <button class="wang_btn wang_btn--solid wang_btn--sm" id="wang_itemAdd">新增</button>
+        </div>
+      </div>
+      <div class="wang_tablewrap">
+        <table class="wang_table">
+          <thead><tr><th>图</th><th>名称</th><th>类型</th><th>分区</th><th>价格</th><th>库存</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody id="wang_itemRows"></tbody>
+        </table>
+      </div>
+      <div class="wang_pager" id="wang_itemsPager"></div>
+    </section>
+
+    <!-- 实体二 -->
+    <section id="wang_view_notes" hidden>
+      <div class="wang_toolbar wang_toolbar--admin">
+        <p class="wang_meta">按发布时间倒序</p>
+        <div class="wang_toolbar__right">
+          <label class="wang_search-inline">
+            <svg class="wang_icon wang_icon--sm" aria-hidden="true"><use href="assets/icons/sprite.svg#i-search"></use></svg>
+            <input type="search" id="wang_noteQ" placeholder="搜标题、栏目、作者" aria-label="搜索笔记">
+          </label>
+          <button class="wang_btn wang_btn--solid wang_btn--sm" id="wang_noteAdd">新增</button>
+        </div>
+      </div>
+      <div class="wang_tablewrap">
+        <table class="wang_table">
+          <thead><tr><th>封面</th><th>标题</th><th>栏目</th><th>作者</th><th>发布</th><th>浏览</th><th>操作</th></tr></thead>
+          <tbody id="wang_noteRows"></tbody>
+        </table>
+      </div>
+      <div class="wang_pager" id="wang_notesPager"></div>
+    </section>
+
+    <!-- 实体三 -->
+    <section id="wang_view_users" hidden>
+      <div class="wang_toolbar wang_toolbar--admin">
+        <p class="wang_meta">用户、角色与互动计数</p>
+        <div class="wang_toolbar__right">
+          <label class="wang_search-inline">
+            <svg class="wang_icon wang_icon--sm" aria-hidden="true"><use href="assets/icons/sprite.svg#i-search"></use></svg>
+            <input type="search" id="wang_userQ" placeholder="搜称呼或手机号" aria-label="搜索用户">
+          </label>
+          <button class="wang_btn wang_btn--solid wang_btn--sm" id="wang_userAdd">新增</button>
+        </div>
+      </div>
+      <div class="wang_tablewrap">
+        <table class="wang_table">
+          <thead><tr><th>ID</th><th>称呼</th><th>手机号</th><th>角色</th><th>收藏 / 评论 / 预订</th><th>注册</th><th>操作</th></tr></thead>
+          <tbody id="wang_userRows"></tbody>
+        </table>
+      </div>
+      <div class="wang_pager" id="wang_usersPager"></div>
+    </section>
+
+    <!-- 评论审核 -->
+    <section id="wang_view_comments" hidden>
+      <div class="wang_toolbar wang_toolbar--admin">
+        <div class="wang_chips" id="wang_commentFilter">
+          <button class="wang_chip wang_is-on" data-wang_cfilter="" aria-pressed="true">全部</button>
+          <button class="wang_chip" data-wang_cfilter="show" aria-pressed="false">显示中</button>
+          <button class="wang_chip" data-wang_cfilter="hidden" aria-pressed="false">已隐藏</button>
+        </div>
+        <div class="wang_toolbar__right">
+          <label class="wang_search-inline">
+            <svg class="wang_icon wang_icon--sm" aria-hidden="true"><use href="assets/icons/sprite.svg#i-search"></use></svg>
+            <input type="search" id="wang_commentQ" placeholder="搜内容、用户、条目" aria-label="搜索评论">
+          </label>
+        </div>
+      </div>
+      <div class="wang_tablewrap">
+        <table class="wang_table">
+          <thead><tr><th>用户</th><th>对象</th><th>内容</th><th>时间</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody id="wang_commentRows"></tbody>
+        </table>
+      </div>
+      <div class="wang_pager" id="wang_commentsPager"></div>
+    </section>
+
+    <!-- 预订 -->
+    <section id="wang_view_bookings" hidden>
+      <div class="wang_toolbar wang_toolbar--admin">
+        <div class="wang_chips" id="wang_bookingFilter">
+          <button class="wang_chip wang_is-on" data-wang_bfilter="" aria-pressed="true">全部</button>
+          <button class="wang_chip" data-wang_bfilter="new" aria-pressed="false">待确认</button>
+          <button class="wang_chip" data-wang_bfilter="ok" aria-pressed="false">已确认</button>
+          <button class="wang_chip" data-wang_bfilter="cancel" aria-pressed="false">已取消</button>
+        </div>
+        <div class="wang_toolbar__right">
+          <label class="wang_search-inline">
+            <svg class="wang_icon wang_icon--sm" aria-hidden="true"><use href="assets/icons/sprite.svg#i-search"></use></svg>
+            <input type="search" id="wang_bookingQ" placeholder="搜手机号或备注" aria-label="搜索预订">
+          </label>
+        </div>
+      </div>
+      <div class="wang_tablewrap">
+        <table class="wang_table">
+          <thead><tr><th>日期</th><th>时段</th><th>人数</th><th>手机</th><th>备注</th><th>状态</th><th>操作</th></tr></thead>
+          <tbody id="wang_bookingRows"></tbody>
+        </table>
+      </div>
+      <div class="wang_pager" id="wang_bookingsPager"></div>
+    </section>
+  </main>
+</div>
+
+<div class="wang_modal" id="wang_modal" hidden>
+  <div class="wang_modal__mask" data-wang_close="1"></div>
+  <div class="wang_modal__box" role="dialog" aria-modal="true" aria-labelledby="wang_modalTitle">
+    <div class="wang_modal__head">
+      <h3 id="wang_modalTitle">编辑</h3>
+      <button class="wang_iconbtn" type="button" data-wang_close="1" aria-label="关闭">
+        <svg class="wang_icon" aria-hidden="true"><use href="assets/icons/sprite.svg#i-close"></use></svg>
+      </button>
+    </div>
+
+    <form class="wang_modal__body" id="wang_itemForm" hidden>
+      <div class="wang_formgrid" style="max-width:none">
+        <div class="wang_field"><label class="wang_label">名称</label><input class="wang_input" id="wang_f_name" required></div>
+        <div class="wang_field"><label class="wang_label">别名</label><input class="wang_input" id="wang_f_alias"></div>
+        <div class="wang_field"><label class="wang_label">类型</label>
+          <select class="wang_select" id="wang_f_type"><option value="catch">海货</option><option value="dish">食单</option></select>
+        </div>
+        <div class="wang_field"><label class="wang_label">分区</label>
+          <select class="wang_select" id="wang_f_zone">
+            <option value="intertidal">礁石潮间带</option><option value="shallow">浅海砂底</option>
+            <option value="raft">筏养区</option><option value="deep">深水礁</option><option value="mountain">山与河口</option>
+          </select>
+        </div>
+        <div class="wang_field"><label class="wang_label">价格</label><input class="wang_input" id="wang_f_price" type="number" min="0"></div>
+        <div class="wang_field"><label class="wang_label">单位</label><input class="wang_input" id="wang_f_unit" placeholder="只 / 斤 / 份"></div>
+        <div class="wang_field"><label class="wang_label">库存</label><input class="wang_input" id="wang_f_stock" type="number" min="0"></div>
+        <div class="wang_field"><label class="wang_label">状态</label>
+          <select class="wang_select" id="wang_f_status"><option value="on">上架</option><option value="soldout">售完</option><option value="off">下架</option></select>
+        </div>
+        <div class="wang_field"><label class="wang_label">时令</label><input class="wang_input" id="wang_f_season" placeholder="4 至 6 月"></div>
+        <div class="wang_field"><label class="wang_label">渔法 / 做法</label><input class="wang_input" id="wang_f_method"></div>
+        <div class="wang_field"><label class="wang_label">规格</label><input class="wang_input" id="wang_f_spec"></div>
+        <div class="wang_field"><label class="wang_label">主图文件名</label>
+          <select class="wang_select" id="wang_f_img">
+            <option value="ingredient-urchin.jpg">ingredient-urchin.jpg</option>
+            <option value="ingredient-abalone.jpg">ingredient-abalone.jpg</option>
+            <option value="ingredient-scallop.jpg">ingredient-scallop.jpg</option>
+            <option value="ingredient-clam.jpg">ingredient-clam.jpg</option>
+            <option value="ingredient-mussel.jpg">ingredient-mussel.jpg</option>
+            <option value="ingredient-mackerel.jpg">ingredient-mackerel.jpg</option>
+            <option value="dish-01.jpg">dish-01.jpg</option><option value="dish-02.jpg">dish-02.jpg</option>
+            <option value="dish-03.jpg">dish-03.jpg</option><option value="dish-04.jpg">dish-04.jpg</option>
+            <option value="dish-05.jpg">dish-05.jpg</option><option value="dish-06.jpg">dish-06.jpg</option>
+            <option value="article-mountain.jpg">article-mountain.jpg</option>
+            <option value="hero-port.jpg">hero-port.jpg</option><option value="provenance.jpg">provenance.jpg</option>
+          </select>
+        </div>
+        <div class="wang_field wang_full"><label class="wang_label">风味</label><input class="wang_input" id="wang_f_flavor"></div>
+        <div class="wang_field wang_full"><label class="wang_label">一句话简介</label><input class="wang_input" id="wang_f_summary"></div>
+        <div class="wang_field wang_full"><label class="wang_label">来路（正文）</label><textarea class="wang_textarea" id="wang_f_story" rows="3"></textarea></div>
+        <div class="wang_field wang_full"><label class="wang_label">工艺步骤<em>每行：时间|标题|说明</em></label><textarea class="wang_textarea" id="wang_f_steps" rows="3" placeholder="−18 m|潜水|清晨下水，一只只抠下来"></textarea></div>
+        <label class="wang_check wang_full"><input type="checkbox" id="wang_f_season_now"> 标为当季</label>
+        <p class="wang_err wang_full" id="wang_f_err" aria-live="polite"></p>
+      </div>
+      <div class="wang_modal__foot" style="padding:20px 0 0">
+        <button class="wang_btn wang_btn--line" type="button" data-wang_close="1">取消</button>
+        <button class="wang_btn wang_btn--solid" type="submit">保存</button>
+      </div>
+    </form>
+
+    <form class="wang_modal__body" id="wang_noteForm" hidden>
+      <div class="wang_formgrid" style="max-width:none">
+        <div class="wang_field wang_full"><label class="wang_label">标题</label><input class="wang_input" id="wang_n_title" required></div>
+        <div class="wang_field"><label class="wang_label">栏目</label>
+          <select class="wang_select" id="wang_n_cat"><option>渔港</option><option>山海</option><option>时令</option><option>吃法</option></select>
+        </div>
+        <div class="wang_field"><label class="wang_label">作者</label><input class="wang_input" id="wang_n_author"></div>
+        <div class="wang_field"><label class="wang_label">阅读分钟</label><input class="wang_input" id="wang_n_read" type="number" min="1" max="30"></div>
+        <div class="wang_field"><label class="wang_label">发布日期</label><input class="wang_input" id="wang_n_date" type="date"></div>
+        <div class="wang_field wang_full"><label class="wang_label">封面文件名</label>
+          <select class="wang_select" id="wang_n_cover">
+            <option value="hero-port.jpg">hero-port.jpg</option><option value="provenance.jpg">provenance.jpg</option>
+            <option value="article-mountain.jpg">article-mountain.jpg</option><option value="ingredient-urchin.jpg">ingredient-urchin.jpg</option>
+            <option value="ingredient-clam.jpg">ingredient-clam.jpg</option>
+          </select>
+        </div>
+        <div class="wang_field wang_full"><label class="wang_label">摘要</label><input class="wang_input" id="wang_n_excerpt"></div>
+        <div class="wang_field wang_full"><label class="wang_label">正文<em>空行分段</em></label><textarea class="wang_textarea" id="wang_n_body" rows="6"></textarea></div>
+        <p class="wang_err wang_full" id="wang_n_err" aria-live="polite"></p>
+      </div>
+      <div class="wang_modal__foot" style="padding:20px 0 0">
+        <button class="wang_btn wang_btn--line" type="button" data-wang_close="1">取消</button>
+        <button class="wang_btn wang_btn--solid" type="submit">保存</button>
+      </div>
+    </form>
+
+    <form class="wang_modal__body" id="wang_userForm" hidden>
+      <div class="wang_formgrid" style="max-width:none">
+        <div class="wang_field"><label class="wang_label">称呼</label><input class="wang_input" id="wang_u_name" required></div>
+        <div class="wang_field"><label class="wang_label">手机号<em id="wang_u_phoneHint">登录名</em></label><input class="wang_input" id="wang_u_phone" type="tel" inputmode="numeric"></div>
+        <div class="wang_field"><label class="wang_label">密码<em id="wang_u_pwdHint">至少 6 位</em></label><input class="wang_input" id="wang_u_pwd" type="password" autocomplete="new-password"></div>
+        <div class="wang_field"><label class="wang_label">角色</label>
+          <select class="wang_select" id="wang_u_role"><option value="user">普通用户</option><option value="admin">管理员</option></select>
+        </div>
+        <div class="wang_field"><label class="wang_label">头像底色</label>
+          <select class="wang_select" id="wang_u_avatar">
+            <option value="#2E4B47">墨绿</option><option value="#A9761B">海胆金</option>
+            <option value="#4A5753">石灰</option><option value="#A2412B">虾壳红</option><option value="#3C6B4F">海藻绿</option>
+          </select>
+        </div>
+        <div class="wang_field wang_full"><label class="wang_label">一句话<em>选填</em></label><input class="wang_input" id="wang_u_bio" maxlength="40"></div>
+        <p class="wang_err wang_full" id="wang_u_err" aria-live="polite"></p>
+      </div>
+      <div class="wang_modal__foot" style="padding:20px 0 0">
+        <button class="wang_btn wang_btn--line" type="button" data-wang_close="1">取消</button>
+        <button class="wang_btn wang_btn--solid" type="submit">保存</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="js/wang_shared.js"></script>
+<script src="js/wang_admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<!-- 大连寻鲜记 · 山海食集 | 王云鹤 24001060416 | 2026-12
+     页面：海货列表（二级）——按水深筛选、搜索、排序、分页加载 -->
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>海货｜大连寻鲜记 · 山海食集</title>
+<meta name="description" content="按水深和时令挑海货。礁石潮间带、浅海砂底、筏养区、深水礁、山与河口，共五个带。">
+<meta name="theme-color" content="#EFF1EC">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23EFF1EC'/%3E%3Cpath d='M3 20c4.4-3.2 8.8-3.2 13 0s8.6 3.2 13 0' fill='none' stroke='%2316211F' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='11' r='3.4' fill='%23A9761B'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="wang_skip" href="#wang_main">跳到主要内容</a>
+
+<header class="wang_nav" id="wang_nav">
+  <div class="wang_wrap wang_nav__in">
+    <a class="wang_brand" href="index.html" aria-label="山海食集首页">
+      <span class="wang_brand__name">山海食集</span>
+      <span class="wang_brand__sub">大连寻鲜记</span>
+    </a>
+    <nav class="wang_nav__links" aria-label="主导航">
+      <a href="index.html">首页</a>
+      <a href="seafood.html">海货</a>
+      <a href="menu.html">食单</a>
+      <a href="notes.html">笔记</a>
+    </nav>
+    <div class="wang_nav__right">
+      <button class="wang_iconbtn" id="wang_searchBtn" aria-label="打开搜索" aria-expanded="false">
+        <svg class="wang_icon" aria-hidden="true"><use href="assets/icons/sprite.svg#i-search"></use></svg>
+      </button>
+      <a class="wang_iconbtn" href="account.html" id="wang_favLink" aria-label="我的收藏">
+        <svg class="wang_icon" aria-hidden="true"><use href="assets/icons/sprite.svg#i-heart"></use></svg>
+      </a>
+      <a class="wang_btn wang_btn--line wang_btn--sm" href="login.html" id="wang_authLink">登录</a>
+      <button class="wang_burger" id="wang_burger" aria-label="打开菜单" aria-expanded="false">
+        <svg class="wang_icon" aria-hidden="true"><use href="assets/icons/sprite.svg#i-menu"></use></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="wang_main">
+  <div class="wang_wrap">
+    <div class="wang_pagehead">
+      <div class="wang_pagehead__meta">
+        <p class="wang_meta">01 ／ 海货</p>
+        <span class="wang_meta">38°52′N 121°38′E</span>
+      </div>
+      <h1 class="wang_h1">按水深挑，按季节吃</h1>
+      <p class="wang_lead">同一样东西，长在礁石上和长在筏子上，味道不一样。我们按带分，也按时令标。今天的价是今天的，明天可能就变了。</p>
+    </div>
+
+    <div class="wang_toolbar">
+      <div class="wang_chips" id="wang_chips" role="group" aria-label="按水深筛选">
+        <button class="wang_chip wang_is-on" data-wang_zone="" aria-pressed="true">全部</button>
+      </div>
+      <div class="wang_toolbar__right">
+        <label class="wang_search-inline">
+          <svg class="wang_icon wang_icon--sm" aria-hidden="true"><use href="assets/icons/sprite.svg#i-search"></use></svg>
+          <input type="search" id="wang_q" placeholder="搜名字或风味" aria-label="搜索海货">
+        </label>
+        <select class="wang_select" id="wang_sort" style="width:130px;height:36px;font-size:13px" aria-label="排序">
+          <option value="hot">按热度</option>
+          <option value="new">最新上架</option>
+          <option value="price-asc">价格从低到高</option>
+          <option value="price-desc">价格从高到低</option>
+        </select>
+      </div>
+    </div>
+
+    <p class="wang_count" id="wang_count" aria-live="polite">正在加载…</p>
+
+    <div class="wang_grid" id="wang_list" style="margin-top:22px"></div>
+
+    <div class="wang_more">
+      <button class="wang_btn wang_btn--line" id="wang_more" hidden>再看一些</button>
+    </div>
+
+    <section class="wang_section" id="wang_recentSection" hidden style="padding-top:64px">
+      <div class="wang_sechead" style="padding-bottom:24px">
+        <div class="wang_sechead__side"><p class="wang_meta">最近看过</p></div>
+        <div class="wang_sechead__body">
+          <div class="wang_pagehead__row">
+            <h2 class="wang_h3">你刚翻过的</h2>
+            <button class="wang_link" id="wang_clearRecent" type="button">清掉记录</button>
+          </div>
+        </div>
+      </div>
+      <div class="wang_zoneitems" id="wang_recent"></div>
+    </section>
+  </div>
+</main>
+
+<footer class="wang_footer">
+  <div class="wang_wrap">
+    <div class="wang_footer__grid">
+      <div>
+        <p class="wang_footer__name">山海食集</p>
+        <p class="wang_footer__tag">大连寻鲜记　顺着潮水吃饭</p>
+        <p class="wang_meta">38°52′N 121°38′E</p>
+      </div>
+      <div class="wang_footer__col">
+        <p class="wang_footer__h">逛</p>
+        <a href="seafood.html">海货</a>
+        <a href="menu.html">食单</a>
+        <a href="notes.html">渔港笔记</a>
+      </div>
+      <div class="wang_footer__col">
+        <p class="wang_footer__h">到店</p>
+        <p>中山区滨海东路 12 号</p>
+        <p>0411 8266 0411</p>
+        <p>周二至周日 11:00—21:00</p>
+      </div>
+      <div class="wang_footer__col">
+        <p class="wang_footer__h">账号</p>
+        <a href="login.html">登录</a>
+        <a href="register.html">注册</a>
+        <a href="account.html">我的</a>
+        <a href="admin.html">后台</a>
+      </div>
+    </div>
+    <div class="wang_footer__bottom">
+      <span>© 2026 大连寻鲜记 · 山海食集</span>
+      <span>本页为课程作业演示，菜品、价格与数据为虚构</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/wang_shared.js"></script>
+<script src="js/wang_list.js"></script>
+</body>
+</html>
