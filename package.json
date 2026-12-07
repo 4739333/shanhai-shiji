@@ -5,8 +5,8 @@
   "description": "大连寻鲜记 · 山海食集 —— 课程作业：多页站点 + Node/Express/SQLite 后端",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js",
-    "dev": "node server.js"
+    "start": "node --env-file-if-exists=.env server.js",
+    "dev": "node --env-file-if-exists=.env server.js"
   },
   "keywords": ["seafood", "dalian", "express", "sqlite", "coursework"],
   "author": "wang",

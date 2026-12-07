@@ -664,6 +664,63 @@ input, select, textarea { font: inherit; color: inherit; }
   .wang_reveal { opacity: 1; transform: none; }
 }
 
+/* ---------- AI 配一桌 ---------- */
+
+.wang_ai {
+  margin-top: 72px;
+  border: 1px solid var(--wang_line);
+  background: var(--wang_paper2);
+  padding: clamp(24px, 4vw, 44px);
+  animation: wang_fade 0.3s var(--wang_ease);
+}
+.wang_ai__head .wang_lead { margin-top: 16px; }
+.wang_aiform {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr) auto;
+  gap: 16px;
+  align-items: end;
+  margin-top: 26px;
+  padding-top: 26px;
+  border-top: 1px solid var(--wang_line2);
+}
+.wang_aiform .wang_btn { height: 46px; }
+.wang_airesult { margin-top: 26px; padding-top: 24px; border-top: 1px solid var(--wang_line2); }
+.wang_airesult__list { display: grid; }
+.wang_aidish {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1.6fr) auto;
+  align-items: center;
+  gap: 14px;
+  padding: 13px 0;
+  border-top: 1px solid var(--wang_line2);
+  color: inherit;
+}
+.wang_aidish:first-child { border-top: 0; }
+.wang_aidish:hover .wang_aidish__name { color: var(--wang_accent); }
+.wang_aidish__no { font-family: var(--wang_mono); font-size: 10.5px; color: var(--wang_accent2); }
+.wang_aidish__name { font-family: var(--wang_serif); font-size: 16.5px; transition: color 0.18s var(--wang_ease); }
+.wang_aidish__note { font-size: 13px; color: var(--wang_ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wang_airesult__why { margin-top: 14px; font-size: 14px; line-height: 1.9; color: var(--wang_ink2); }
+.wang_airesult__why--bad { color: var(--wang_danger); }
+.wang_airesult__sum {
+  margin-top: 10px;
+  font-family: var(--wang_mono);
+  font-size: 11.5px;
+  color: var(--wang_ink3);
+}
+
+@media (max-width: 900px) {
+  .wang_aiform { grid-template-columns: 1fr 1fr; }
+  .wang_aiform .wang_btn { grid-column: 1 / -1; }
+  .wang_aidish { grid-template-columns: 30px minmax(0, 1fr) auto; }
+  .wang_aidish__note { display: none; }
+}
+
+@media (max-width: 640px) {
+  .wang_ai { margin-top: 56px; }
+  .wang_aiform { grid-template-columns: 1fr; }
+}
+
 /* ---------- 首页留位 ---------- */
 
 .wang_book {

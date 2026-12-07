@@ -84,6 +84,30 @@
         <p class="wang_hint" style="margin-top:12px">或打 0411 8266 0411，上午十点后有人接。</p>
       </aside>
     </div>
+
+    <section class="wang_ai" aria-labelledby="wang_aiTitle">
+      <div class="wang_ai__head">
+        <p class="wang_meta">AI ／ 配一桌</p>
+        <h2 class="wang_h2" id="wang_aiTitle">不知道怎么点？让 AI 帮你配一桌</h2>
+        <p class="wang_lead">说说几个人、预算多少、爱吃什么口味，AI 从今天的菜单里给你搭一套。由硅基流动平台的大模型生成，仅供参考，点菜还是以店里当日为准。</p>
+      </div>
+      <form class="wang_aiform" id="wang_aiForm" novalidate>
+        <label class="wang_field">
+          <span>人数</span>
+          <input class="wang_input" type="number" id="wang_aiGuests" min="1" max="12" value="2" inputmode="numeric" required>
+        </label>
+        <label class="wang_field">
+          <span>预算（元）</span>
+          <input class="wang_input" type="number" id="wang_aiBudget" min="30" max="2000" value="150" inputmode="numeric" required>
+        </label>
+        <label class="wang_field">
+          <span>口味（可不填）</span>
+          <input class="wang_input" type="text" id="wang_aiTaste" maxlength="30" placeholder="清淡 / 能吃辣 / 有孩子">
+        </label>
+        <button class="wang_btn wang_btn--solid" type="submit" id="wang_aiBtn">让 AI 配一桌</button>
+      </form>
+      <div class="wang_airesult" id="wang_aiResult" hidden aria-live="polite"></div>
+    </section>
   </div>
 </main>
 

@@ -761,6 +761,81 @@ app.delete('/api/admin/bookings/:id', requireAdmin, (req, res) => {
   ok(res, { removed: info.changes });
 });
 
+/* ---------------- LLM：AI 配一桌 ----------------
+   调用大模型（硅基流动 OpenAI 兼容接口），按人数 / 预算 / 口味从当日菜单里搭配一桌。
+   密钥只存在服务端 .env，不暴露给前端。 */
+
+app.post('/api/ai/dish', async (req, res) => {
+  const key = process.env.LLM_API_KEY;
+  if (!key) return fail(res, 503, 'AI 服务未配置：在项目根目录 .env 里写入 LLM_API_KEY 后重启');
+
+  const guests = Math.min(12, Math.max(1, parseInt(req.body.guests, 10) || 2));
+  const budget = Math.min(2000, Math.max(30, parseInt(req.body.budget, 10) || 150));
+  const taste = String(req.body.taste || '').trim().slice(0, 30);
+
+  const dishes = db
+    .prepare("SELECT id, name, price, unit, flavor, method FROM wang_items WHERE type = 'dish' AND status <> 'off' ORDER BY price")
+    .all();
+  if (!dishes.length) return fail(res, 404, '今天还没有菜品');
+
+  const menuText = dishes
+    .map((d) => d.id + '. ' + d.name + '（' + d.price + ' 元/' + d.unit + '，' + d.flavor + '）')
+    .join('\n');
+  const userMsg =
+    '本店今日菜单：\n' + menuText +
+    '\n\n请为 ' + guests + ' 位客人配一桌' + (taste ? '，口味偏好：' + taste : '') +
+    '，总价控制在 ' + budget + ' 元以内，不必花光预算，分量按人数搭配。' +
+    '只能从上面的菜单里选。回复只能是 JSON：{"ids":[菜品编号数组],"reason":"不超过 80 字的搭配理由"}，不要输出 JSON 以外的任何内容。';
+
+  try {
+    const r = await fetch((process.env.LLM_BASE_URL || 'https://api.siliconflow.cn/v1') + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + key },
+      body: JSON.stringify({
+        model: process.env.LLM_MODEL || 'Qwen/Qwen2.5-7B-Instruct',
+        messages: [
+          { role: 'system', content: '你是海边食集「山海食集」的点菜助手，说话像大连本地人，简短、实在、不吹嘘。' },
+          { role: 'user', content: userMsg }
+        ],
+        temperature: 0.8,
+        max_tokens: 300,
+        response_format: { type: 'json_object' }
+      }),
+      signal: AbortSignal.timeout(20000)
+    });
+    const data = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const msg = data && data.error && data.error.message ? data.error.message : String(r.status);
+      return fail(res, 502, 'AI 服务出错了：' + msg);
+    }
+
+    let combo;
+    try {
+      combo = JSON.parse(data.choices[0].message.content);
+    } catch (e) {
+      combo = null;
+    }
+    if (!combo || !Array.isArray(combo.ids)) return fail(res, 502, 'AI 返回的内容没法解析');
+
+    const byId = {};
+    dishes.forEach((d) => { byId[d.id] = d; });
+    const picked = combo.ids.map((id) => byId[id]).filter(Boolean);
+    if (!picked.length) return fail(res, 502, 'AI 选的菜不在菜单里');
+
+    const total = picked.reduce((s, d) => s + d.price, 0);
+    ok(res, {
+      combo: picked,
+      total,
+      guests,
+      budget,
+      reason: String(combo.reason || '').slice(0, 120),
+      model: data.model || 'deepseek-chat'
+    });
+  } catch (err) {
+    fail(res, 502, '连不上 AI 服务：' + (err && err.message ? err.message : '超时'));
+  }
+});
+
 /* ---------------- 静态文件 ---------------- */
 
 app.use((req, res, next) => {

@@ -38,6 +38,47 @@
     }
   }
 
+  /* AI 配一桌：把人数 / 预算 / 口味交给后端，由后端调用 DeepSeek */
+  function wang_aiSubmit(e) {
+    e.preventDefault();
+    const btn = document.getElementById('wang_aiBtn');
+    const box = document.getElementById('wang_aiResult');
+    const guests = Math.max(1, Math.min(12, parseInt(document.getElementById('wang_aiGuests').value, 10) || 2));
+    const budget = Math.max(30, Math.min(2000, parseInt(document.getElementById('wang_aiBudget').value, 10) || 150));
+    const taste = document.getElementById('wang_aiTaste').value.trim();
+
+    btn.disabled = true;
+    btn.textContent = 'AI 正在配菜…';
+    box.hidden = false;
+    box.innerHTML = '<div class="wang_airesult__pending"><span class="wang_skeleton" style="width:100%;height:58px"></span></div>';
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    wang_fetch('/ai/dish', {
+      method: 'POST',
+      body: JSON.stringify({ guests: guests, budget: budget, taste: taste })
+    }).then(function (res) {
+      const rows = res.combo.map(function (d, i) {
+        return '<a class="wang_aidish" href="detail.html?id=' + d.id + '">' +
+          '<span class="wang_aidish__no">' + ('0' + (i + 1)).slice(-2) + '</span>' +
+          '<span class="wang_aidish__name">' + wang_esc(d.name) + '</span>' +
+          '<span class="wang_aidish__note">' + wang_esc(d.flavor) + '</span>' +
+          '<span class="wang_price">' + wang_money(d.price) + '<em>/ ' + wang_esc(d.unit) + '</em></span>' +
+          '</a>';
+      }).join('');
+      const over = res.total > res.budget ? '　（超出预算 ' + (res.total - res.budget) + ' 元）' : '';
+      box.innerHTML =
+        '<div class="wang_airesult__list">' + rows + '</div>' +
+        '<p class="wang_airesult__why">' + wang_esc(res.reason || '') + '</p>' +
+        '<p class="wang_airesult__sum">合住 ' + res.guests + ' 人，共 ' + res.combo.length + ' 道，合计 ' +
+        wang_money(res.total) + over + '　·　由 ' + wang_esc(res.model) + ' 生成</p>';
+    }).catch(function (err) {
+      box.innerHTML = '<p class="wang_airesult__why wang_airesult__why--bad">' + wang_esc(err.message) + '</p>';
+    }).then(function () {
+      btn.disabled = false;
+      btn.textContent = '让 AI 配一桌';
+    });
+  }
+
   function wang_init() {
     const d = new Date();
     const week = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][d.getDay()];
@@ -61,6 +102,9 @@
       const el = document.getElementById('wang_arrivals');
       if (el) el.textContent = res.total + ' 种';
     }).catch(function () {});
+
+    const aiForm = document.getElementById('wang_aiForm');
+    if (aiForm) aiForm.addEventListener('submit', wang_aiSubmit);
 
     wang_load();
   }
