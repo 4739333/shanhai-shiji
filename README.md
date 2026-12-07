@@ -73,8 +73,9 @@ js/wang_admin.js       后台
 assets/img/            15 张本地图片
 assets/fonts/          本地字体（Noto Serif SC / Noto Sans SC / Noto Sans Mono 的 woff2 子集）
 assets/icons/sprite.svg 自定义图标集（28 个，<use> 引用）
-docs/api.md            接口文档
-docs/database.md       数据库文档
+24001060416-王云鹤-interface.md   接口文档
+24001060416-王云鹤-database.md    数据库文档
+24001060416-王云鹤-prompt.md      提示词记录
 ```
 
 技术选择：**路径 A** —— 真实后端 + 真实数据库。Node 18+、Express 4、better-sqlite3（SQLite 单文件库）、node:crypto 的 scrypt 做密码哈希、随机 token + sessions 表做登录态。没有用任何前端框架，原生 JS + fetch。
@@ -83,7 +84,7 @@ docs/database.md       数据库文档
 
 ## 四、接口（≥5 个，实际 20+）
 
-必须的三类都实现了，另外补了登录、收藏、点赞、评论、预订和整套后台接口。完整参数与返回见 [`docs/api.md`](docs/api.md)。
+必须的三类都实现了，另外补了登录、收藏、点赞、评论、预订和整套后台接口。完整参数与返回见 [`24001060416-王云鹤-interface.md`](24001060416-王云鹤-interface.md)。
 
 | 类型 | 方法 | 路径 |
 | --- | --- | --- |
