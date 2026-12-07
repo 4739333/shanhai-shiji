@@ -16,7 +16,7 @@ db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
 db.exec(`
-CREATE TABLE IF NOT EXISTS users (
+CREATE TABLE IF NOT EXISTS wang_users (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,
   phone TEXT NOT NULL UNIQUE,
@@ -27,14 +27,14 @@ CREATE TABLE IF NOT EXISTS users (
   created_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS sessions (
+CREATE TABLE IF NOT EXISTS wang_sessions (
   token TEXT PRIMARY KEY,
   user_id INTEGER NOT NULL,
   created_at TEXT NOT NULL,
-  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+  FOREIGN KEY (user_id) REFERENCES wang_users(id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS zones (
+CREATE TABLE IF NOT EXISTS wang_zones (
   code TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   depth TEXT NOT NULL,
@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS zones (
   sort INTEGER NOT NULL DEFAULT 0
 );
 
-CREATE TABLE IF NOT EXISTS items (
+CREATE TABLE IF NOT EXISTS wang_items (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   slug TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
@@ -71,7 +71,7 @@ CREATE TABLE IF NOT EXISTS items (
   created_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS notes (
+CREATE TABLE IF NOT EXISTS wang_notes (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   slug TEXT NOT NULL UNIQUE,
   title TEXT NOT NULL,
@@ -85,20 +85,20 @@ CREATE TABLE IF NOT EXISTS notes (
   published_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS favorites (
+CREATE TABLE IF NOT EXISTS wang_favorites (
   user_id INTEGER NOT NULL,
   item_id INTEGER NOT NULL,
   created_at TEXT NOT NULL,
   PRIMARY KEY (user_id, item_id)
 );
 
-CREATE TABLE IF NOT EXISTS likes (
+CREATE TABLE IF NOT EXISTS wang_likes (
   user_id INTEGER NOT NULL,
   item_id INTEGER NOT NULL,
   PRIMARY KEY (user_id, item_id)
 );
 
-CREATE TABLE IF NOT EXISTS comments (
+CREATE TABLE IF NOT EXISTS wang_comments (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   item_id INTEGER NOT NULL,
   user_id INTEGER NOT NULL,
@@ -107,7 +107,7 @@ CREATE TABLE IF NOT EXISTS comments (
   created_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS bookings (
+CREATE TABLE IF NOT EXISTS wang_bookings (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER,
   name TEXT NOT NULL DEFAULT '',
@@ -120,10 +120,10 @@ CREATE TABLE IF NOT EXISTS bookings (
   created_at TEXT NOT NULL
 );
 
-CREATE INDEX IF NOT EXISTS idx_items_type ON items(type);
-CREATE INDEX IF NOT EXISTS idx_items_zone ON items(zone_code);
-CREATE INDEX IF NOT EXISTS idx_notes_cat ON notes(category);
-CREATE INDEX IF NOT EXISTS idx_comments_item ON comments(item_id);
+CREATE INDEX IF NOT EXISTS idx_items_type ON wang_items(type);
+CREATE INDEX IF NOT EXISTS idx_items_zone ON wang_items(zone_code);
+CREATE INDEX IF NOT EXISTS idx_notes_cat ON wang_notes(category);
+CREATE INDEX IF NOT EXISTS idx_comments_item ON wang_comments(item_id);
 `);
 
 function hashPassword(plain) {
@@ -149,18 +149,18 @@ function now() {
 
 function seedAll() {
   const insertZone = db.prepare(
-    'INSERT INTO zones (code,name,depth,temp,substrate,flow,note,sort) VALUES (@code,@name,@depth,@temp,@substrate,@flow,@note,@sort)'
+    'INSERT INTO wang_zones (code,name,depth,temp,substrate,flow,note,sort) VALUES (@code,@name,@depth,@temp,@substrate,@flow,@note,@sort)'
   );
   const insertItem = db.prepare(`
-    INSERT INTO items (slug,name,alias,type,zone_code,season,method,flavor,spec,price,unit,stock,status,in_season,img,gallery,summary,story,steps,likes,views,created_at)
+    INSERT INTO wang_items (slug,name,alias,type,zone_code,season,method,flavor,spec,price,unit,stock,status,in_season,img,gallery,summary,story,steps,likes,views,created_at)
     VALUES (@slug,@name,@alias,@type,@zone_code,@season,@method,@flavor,@spec,@price,@unit,@stock,@status,@in_season,@img,@gallery,@summary,@story,@steps,@likes,@views,@created_at)
   `);
   const insertNote = db.prepare(`
-    INSERT INTO notes (slug,title,category,cover,excerpt,body,author,read_min,views,published_at)
+    INSERT INTO wang_notes (slug,title,category,cover,excerpt,body,author,read_min,views,published_at)
     VALUES (@slug,@title,@category,@cover,@excerpt,@body,@author,@read_min,@views,@published_at)
   `);
   const insertUser = db.prepare(
-    'INSERT INTO users (name,phone,password,role,avatar,bio,created_at) VALUES (@name,@phone,@password,@role,@avatar,@bio,@created_at)'
+    'INSERT INTO wang_users (name,phone,password,role,avatar,bio,created_at) VALUES (@name,@phone,@password,@role,@avatar,@bio,@created_at)'
   );
 
   const tx = db.transaction(() => {
@@ -228,11 +228,11 @@ function seedAll() {
     [4, 2, '汤白得像牛奶，不用加任何东西。', 'show']
   ];
   const insertComment = db.prepare(
-    'INSERT INTO comments (item_id,user_id,body,status,created_at) VALUES (?,?,?,?,?)'
+    'INSERT INTO wang_comments (item_id,user_id,body,status,created_at) VALUES (?,?,?,?,?)'
   );
   comments.forEach((c, i) => insertComment.run(c[0], c[1], c[2], c[3], new Date(Date.now() - i * 3600000).toISOString()));
 
-  const insertFav = db.prepare('INSERT INTO favorites (user_id,item_id,created_at) VALUES (?,?,?)');
+  const insertFav = db.prepare('INSERT INTO wang_favorites (user_id,item_id,created_at) VALUES (?,?,?)');
   insertFav.run(2, 1, now());
   insertFav.run(2, 3, now());
   insertFav.run(3, 9, now());
@@ -240,7 +240,7 @@ function seedAll() {
   console.log('[db] seeded', seed.items.length, 'items /', seed.notes.length, 'notes');
 }
 
-const total = db.prepare('SELECT COUNT(*) AS c FROM items').get().c;
+const total = db.prepare('SELECT COUNT(*) AS c FROM wang_items').get().c;
 if (!total) seedAll();
 
 module.exports = { db, hashPassword, verifyPassword, now };

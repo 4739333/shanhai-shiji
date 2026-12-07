@@ -7,19 +7,19 @@
 - 时间：ISO 8601 字符串（`2026-11-30T07:44:41.813Z`）
 
 ```
-users ──< sessions
+wang_users ──< wang_sessions
   │
-  ├──< favorites >── items
-  ├──< likes >────── items
-  ├──< comments >─── items
-  └──< bookings
-items >── zones (zone_code)
-notes  （独立）
+  ├──< wang_favorites >── wang_items
+  ├──< wang_likes >────── wang_items
+  ├──< wang_comments >─── wang_items
+  └──< wang_bookings
+wang_items >── wang_zones (zone_code)
+wang_notes  （独立）
 ```
 
 ---
 
-## users 用户
+## wang_users 用户
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -36,19 +36,19 @@ notes  （独立）
 
 ---
 
-## sessions 登录态
+## wang_sessions 登录态
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | token | TEXT PK | `crypto.randomBytes(24).toString('hex')` |
-| user_id | INTEGER FK → users.id | 级联删除 |
+| user_id | INTEGER FK → wang_users.id | 级联删除 |
 | created_at | TEXT | 登录时间 |
 
 登出删一行；token 过期/无效时前端清 localStorage 并回登录页。
 
 ---
 
-## zones 水深带
+## wang_zones 水深带
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -65,7 +65,7 @@ notes  （独立）
 
 ---
 
-## items 海货与食单
+## wang_items 海货与食单
 
 一张表存两类内容，用 `type` 区分。
 
@@ -76,7 +76,7 @@ notes  （独立）
 | name | TEXT | 名称 |
 | alias | TEXT | 别名 / 副标题 |
 | type | TEXT | `catch` 海货 / `dish` 食单 |
-| zone_code | TEXT FK → zones.code | 所属水深带 |
+| zone_code | TEXT FK → wang_zones.code | 所属水深带 |
 | season | TEXT | 时令，如 `4 至 6 月` |
 | method | TEXT | 渔法 / 做法 |
 | flavor | TEXT | 风味一句话 |
@@ -91,7 +91,7 @@ notes  （独立）
 | summary | TEXT | 列表卡片用的一句话 |
 | story | TEXT | 详情页“来路”正文 |
 | steps | TEXT(JSON) | `[{ "t": "−18 m", "title": "潜水", "text": "……" }]` |
-| likes | INTEGER | 点赞数（冗余计数） |
+| wang_likes | INTEGER | 点赞数（冗余计数） |
 | views | INTEGER | 浏览数，详情接口自增 |
 | created_at | TEXT | 上架时间 |
 
@@ -101,7 +101,7 @@ notes  （独立）
 
 ---
 
-## notes 笔记
+## wang_notes 笔记
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -121,7 +121,7 @@ notes  （独立）
 
 ---
 
-## favorites 收藏
+## wang_favorites 收藏
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -131,16 +131,16 @@ notes  （独立）
 
 同一用户对同一条目只有一行；取消收藏即删除。
 
-## likes 点赞
+## wang_likes 点赞
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | user_id | INTEGER | 联合主键 |
 | item_id | INTEGER | 联合主键 |
 
-与 `items.likes` 同步增减（`MAX(0, likes + delta)`）。
+与 `wang_items.wang_likes` 同步增减（`MAX(0, wang_likes + delta)`）。
 
-## comments 评论
+## wang_comments 评论
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -153,7 +153,7 @@ notes  （独立）
 
 索引：`idx_comments_item`。
 
-## bookings 预订
+## wang_bookings 预订
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |

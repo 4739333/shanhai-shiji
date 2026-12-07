@@ -43,7 +43,7 @@ function currentUser(req) {
   const token = tokenOf(req);
   if (!token) return null;
   const row = db
-    .prepare('SELECT u.* FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?')
+    .prepare('SELECT u.* FROM wang_sessions s JOIN wang_users u ON u.id = s.user_id WHERE s.token = ?')
     .get(token);
   return row || null;
 }
@@ -71,10 +71,10 @@ function requireAdmin(req, res, next) {
 function mapItem(row, user) {
   if (!row) return null;
   const favorited = user
-    ? !!db.prepare('SELECT 1 FROM favorites WHERE user_id = ? AND item_id = ?').get(user.id, row.id)
+    ? !!db.prepare('SELECT 1 FROM wang_favorites WHERE user_id = ? AND item_id = ?').get(user.id, row.id)
     : false;
   const liked = user
-    ? !!db.prepare('SELECT 1 FROM likes WHERE user_id = ? AND item_id = ?').get(user.id, row.id)
+    ? !!db.prepare('SELECT 1 FROM wang_likes WHERE user_id = ? AND item_id = ?').get(user.id, row.id)
     : false;
   return {
     id: row.id,
@@ -105,7 +105,7 @@ function mapItem(row, user) {
   };
 }
 
-const ITEM_SQL = `SELECT i.*, z.name AS zone_name FROM items i LEFT JOIN zones z ON z.code = i.zone_code`;
+const ITEM_SQL = `SELECT i.*, z.name AS zone_name FROM wang_items i LEFT JOIN wang_zones z ON z.code = i.zone_code`;
 
 /* ---------------- 基础数据 ---------------- */
 
@@ -114,8 +114,8 @@ app.get('/api/health', (req, res) => ok(res, { service: 'shanhai-shiji', time: n
 app.get('/api/zones', (req, res) => {
   const list = db
     .prepare(
-      `SELECT z.*, (SELECT COUNT(*) FROM items i WHERE i.zone_code = z.code AND i.type = 'catch') AS catches
-       FROM zones z ORDER BY z.sort`
+      `SELECT z.*, (SELECT COUNT(*) FROM wang_items i WHERE i.zone_code = z.code AND i.type = 'catch') AS catches
+       FROM wang_zones z ORDER BY z.sort`
     )
     .all();
   ok(res, { list });
@@ -125,12 +125,12 @@ app.get('/api/stats', (req, res) => {
   const one = (sql) => db.prepare(sql).get().c;
   ok(res, {
     data: {
-      items: one("SELECT COUNT(*) c FROM items WHERE status = 'on'"),
-      zones: one('SELECT COUNT(*) c FROM zones'),
-      notes: one('SELECT COUNT(*) c FROM notes'),
-      users: one('SELECT COUNT(*) c FROM users'),
-      comments: one("SELECT COUNT(*) c FROM comments WHERE status = 'show'"),
-      bookings: one('SELECT COUNT(*) c FROM bookings')
+      items: one("SELECT COUNT(*) c FROM wang_items WHERE status = 'on'"),
+      zones: one('SELECT COUNT(*) c FROM wang_zones'),
+      notes: one('SELECT COUNT(*) c FROM wang_notes'),
+      users: one('SELECT COUNT(*) c FROM wang_users'),
+      comments: one("SELECT COUNT(*) c FROM wang_comments WHERE status = 'show'"),
+      bookings: one('SELECT COUNT(*) c FROM wang_bookings')
     }
   });
 });
@@ -167,7 +167,7 @@ app.get('/api/items', (req, res) => {
     'i.in_season DESC, i.likes DESC, i.id DESC';
 
   const clause = ' WHERE ' + where.join(' AND ');
-  const total = db.prepare('SELECT COUNT(*) c FROM items i' + clause).get(params).c;
+  const total = db.prepare('SELECT COUNT(*) c FROM wang_items i' + clause).get(params).c;
   const rows = db
     .prepare(ITEM_SQL + clause + ' ORDER BY ' + order + ' LIMIT @limit OFFSET @offset')
     .all(Object.assign({}, params, { limit: size, offset: (page - 1) * size }));
@@ -188,7 +188,7 @@ app.get('/api/items/:id', (req, res) => {
   const row = db.prepare(ITEM_SQL + ' WHERE i.id = ?').get(id);
   if (!row) return fail(res, 404, '没有这样东西');
 
-  db.prepare('UPDATE items SET views = views + 1 WHERE id = ?').run(id);
+  db.prepare('UPDATE wang_items SET views = views + 1 WHERE id = ?').run(id);
   row.views += 1;
 
   const related = db
@@ -199,7 +199,7 @@ app.get('/api/items/:id', (req, res) => {
   const comments = db
     .prepare(
       `SELECT c.id, c.body, c.created_at, u.name, u.avatar
-       FROM comments c JOIN users u ON u.id = c.user_id
+       FROM wang_comments c JOIN wang_users u ON u.id = c.user_id
        WHERE c.item_id = ? AND c.status = 'show' ORDER BY c.id DESC LIMIT 20`
     )
     .all(id);
@@ -216,7 +216,7 @@ app.get('/api/search', (req, res) => {
     .all(like, like, like)
     .map((r) => mapItem(r, currentUser(req)));
   const notes = db
-    .prepare('SELECT id,slug,title,category,excerpt,cover FROM notes WHERE title LIKE ? OR excerpt LIKE ? OR body LIKE ? LIMIT 4')
+    .prepare('SELECT id,slug,title,category,excerpt,cover FROM wang_notes WHERE title LIKE ? OR excerpt LIKE ? OR body LIKE ? LIMIT 4')
     .all(like, like, like);
   ok(res, { q, items, notes, total: items.length + notes.length });
 });
@@ -240,22 +240,22 @@ app.get('/api/notes', (req, res) => {
     params.q = '%' + q + '%';
   }
   const clause = ' WHERE ' + where.join(' AND ');
-  const total = db.prepare('SELECT COUNT(*) c FROM notes' + clause).get(params).c;
+  const total = db.prepare('SELECT COUNT(*) c FROM wang_notes' + clause).get(params).c;
   const list = db
-    .prepare('SELECT id,slug,title,category,cover,excerpt,author,read_min,views,published_at FROM notes' + clause + ' ORDER BY published_at DESC LIMIT @limit OFFSET @offset')
+    .prepare('SELECT id,slug,title,category,cover,excerpt,author,read_min,views,published_at FROM wang_notes' + clause + ' ORDER BY published_at DESC LIMIT @limit OFFSET @offset')
     .all(Object.assign({}, params, { limit: size, offset: (page - 1) * size }));
 
-  const categories = db.prepare('SELECT category, COUNT(*) c FROM notes GROUP BY category').all();
+  const categories = db.prepare('SELECT category, COUNT(*) c FROM wang_notes GROUP BY category').all();
   ok(res, { list, total, page, size, categories });
 });
 
 app.get('/api/notes/:id', (req, res) => {
   const id = parseInt(req.params.id, 10);
-  const row = db.prepare('SELECT * FROM notes WHERE id = ?').get(id);
+  const row = db.prepare('SELECT * FROM wang_notes WHERE id = ?').get(id);
   if (!row) return fail(res, 404, '没有这篇');
-  db.prepare('UPDATE notes SET views = views + 1 WHERE id = ?').run(id);
+  db.prepare('UPDATE wang_notes SET views = views + 1 WHERE id = ?').run(id);
   const more = db
-    .prepare('SELECT id,title,category,cover,published_at FROM notes WHERE id <> ? ORDER BY published_at DESC LIMIT 2')
+    .prepare('SELECT id,title,category,cover,published_at FROM wang_notes WHERE id <> ? ORDER BY published_at DESC LIMIT 2')
     .all(id);
   ok(res, { note: Object.assign({}, row, { views: row.views + 1, paragraphs: row.body.split('\n\n') }), more });
 });
@@ -269,32 +269,32 @@ app.post('/api/auth/register', (req, res) => {
   if (name.length < 2 || name.length > 12) return fail(res, 400, '名字写两到十二个字');
   if (!/^1[3-9]\d{9}$/.test(phone)) return fail(res, 400, '手机号是 11 位，以 1 开头');
   if (password.length < 6) return fail(res, 400, '密码至少 6 位');
-  const exists = db.prepare('SELECT id FROM users WHERE phone = ?').get(phone);
+  const exists = db.prepare('SELECT id FROM wang_users WHERE phone = ?').get(phone);
   if (exists) return fail(res, 409, '这个手机号已经注册过');
 
   const info = db
-    .prepare("INSERT INTO users (name,phone,password,role,avatar,bio,created_at) VALUES (?,?,?,'user',?,?,?)")
+    .prepare("INSERT INTO wang_users (name,phone,password,role,avatar,bio,created_at) VALUES (?,?,?,'user',?,?,?)")
     .run(name, phone, hashPassword(password), '#2E4B47', '', now());
 
   const token = crypto.randomBytes(24).toString('hex');
-  db.prepare('INSERT INTO sessions (token,user_id,created_at) VALUES (?,?,?)').run(token, info.lastInsertRowid, now());
-  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(info.lastInsertRowid);
+  db.prepare('INSERT INTO wang_sessions (token,user_id,created_at) VALUES (?,?,?)').run(token, info.lastInsertRowid, now());
+  const user = db.prepare('SELECT * FROM wang_users WHERE id = ?').get(info.lastInsertRowid);
   ok(res, { token, user: publicUser(user) });
 });
 
 app.post('/api/auth/login', (req, res) => {
   const phone = String(req.body.phone || '').trim();
   const password = String(req.body.password || '');
-  const user = db.prepare('SELECT * FROM users WHERE phone = ?').get(phone);
+  const user = db.prepare('SELECT * FROM wang_users WHERE phone = ?').get(phone);
   if (!user || !verifyPassword(password, user.password)) return fail(res, 401, '手机号或密码不对');
   const token = crypto.randomBytes(24).toString('hex');
-  db.prepare('INSERT INTO sessions (token,user_id,created_at) VALUES (?,?,?)').run(token, user.id, now());
+  db.prepare('INSERT INTO wang_sessions (token,user_id,created_at) VALUES (?,?,?)').run(token, user.id, now());
   ok(res, { token, user: publicUser(user) });
 });
 
 app.post('/api/auth/logout', (req, res) => {
   const token = tokenOf(req);
-  if (token) db.prepare('DELETE FROM sessions WHERE token = ?').run(token);
+  if (token) db.prepare('DELETE FROM wang_sessions WHERE token = ?').run(token);
   ok(res, {});
 });
 
@@ -302,7 +302,7 @@ app.get('/api/auth/me', (req, res) => {
   const u = currentUser(req);
   if (!u) return ok(res, { user: null });
   const counts = db
-    .prepare('SELECT (SELECT COUNT(*) FROM favorites WHERE user_id = @id) fav, (SELECT COUNT(*) FROM comments WHERE user_id = @id) cmt, (SELECT COUNT(*) FROM bookings WHERE user_id = @id) bk')
+    .prepare('SELECT (SELECT COUNT(*) FROM wang_favorites WHERE user_id = @id) fav, (SELECT COUNT(*) FROM wang_comments WHERE user_id = @id) cmt, (SELECT COUNT(*) FROM wang_bookings WHERE user_id = @id) bk')
     .get({ id: u.id });
   ok(res, { user: publicUser(u), counts });
 });
@@ -318,16 +318,16 @@ app.patch('/api/auth/me', requireLogin, (req, res) => {
     const oldPwd = String(req.body.oldPassword || '');
     if (!verifyPassword(oldPwd, req.user.password)) return fail(res, 400, '原密码不对');
     if (String(req.body.password).length < 6) return fail(res, 400, '新密码至少 6 位');
-    db.prepare('UPDATE users SET password = ? WHERE id = ?').run(hashPassword(req.body.password), req.user.id);
+    db.prepare('UPDATE wang_users SET password = ? WHERE id = ?').run(hashPassword(req.body.password), req.user.id);
   }
-  db.prepare('UPDATE users SET name = ?, bio = ?, avatar = ? WHERE id = ?').run(name, bio, avatar, req.user.id);
-  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(req.user.id);
+  db.prepare('UPDATE wang_users SET name = ?, bio = ?, avatar = ? WHERE id = ?').run(name, bio, avatar, req.user.id);
+  const user = db.prepare('SELECT * FROM wang_users WHERE id = ?').get(req.user.id);
   ok(res, { user: publicUser(user) });
 });
 
 app.get('/api/me/favorites', requireLogin, (req, res) => {
   const rows = db
-    .prepare(ITEM_SQL + ' JOIN favorites f ON f.item_id = i.id AND f.user_id = ? ORDER BY f.created_at DESC')
+    .prepare(ITEM_SQL + ' JOIN wang_favorites f ON f.item_id = i.id AND f.user_id = ? ORDER BY f.created_at DESC')
     .all(req.user.id);
   ok(res, { list: rows.map((r) => mapItem(r, req.user)) });
 });
@@ -336,7 +336,7 @@ app.get('/api/me/comments', requireLogin, (req, res) => {
   const list = db
     .prepare(
       `SELECT c.id, c.body, c.created_at, c.status, i.id AS itemId, i.name AS itemName
-       FROM comments c JOIN items i ON i.id = c.item_id
+       FROM wang_comments c JOIN wang_items i ON i.id = c.item_id
        WHERE c.user_id = ? ORDER BY c.id DESC`
     )
     .all(req.user.id);
@@ -344,7 +344,7 @@ app.get('/api/me/comments', requireLogin, (req, res) => {
 });
 
 app.get('/api/me/bookings', requireLogin, (req, res) => {
-  const list = db.prepare('SELECT * FROM bookings WHERE user_id = ? ORDER BY id DESC').all(req.user.id);
+  const list = db.prepare('SELECT * FROM wang_bookings WHERE user_id = ? ORDER BY id DESC').all(req.user.id);
   ok(res, { list });
 });
 
@@ -352,28 +352,28 @@ app.get('/api/me/bookings', requireLogin, (req, res) => {
 
 app.post('/api/items/:id/favorite', requireLogin, (req, res) => {
   const id = parseInt(req.params.id, 10);
-  const item = db.prepare('SELECT id FROM items WHERE id = ?').get(id);
+  const item = db.prepare('SELECT id FROM wang_items WHERE id = ?').get(id);
   if (!item) return fail(res, 404, '没有这样东西');
-  const has = db.prepare('SELECT 1 FROM favorites WHERE user_id = ? AND item_id = ?').get(req.user.id, id);
+  const has = db.prepare('SELECT 1 FROM wang_favorites WHERE user_id = ? AND item_id = ?').get(req.user.id, id);
   if (has) {
-    db.prepare('DELETE FROM favorites WHERE user_id = ? AND item_id = ?').run(req.user.id, id);
+    db.prepare('DELETE FROM wang_favorites WHERE user_id = ? AND item_id = ?').run(req.user.id, id);
   } else {
-    db.prepare('INSERT INTO favorites (user_id,item_id,created_at) VALUES (?,?,?)').run(req.user.id, id, now());
+    db.prepare('INSERT INTO wang_favorites (user_id,item_id,created_at) VALUES (?,?,?)').run(req.user.id, id, now());
   }
-  const count = db.prepare('SELECT COUNT(*) c FROM favorites WHERE item_id = ?').get(id).c;
+  const count = db.prepare('SELECT COUNT(*) c FROM wang_favorites WHERE item_id = ?').get(id).c;
   ok(res, { favorited: !has, count });
 });
 
 app.post('/api/items/:id/like', requireLogin, (req, res) => {
   const id = parseInt(req.params.id, 10);
-  const item = db.prepare('SELECT id, likes FROM items WHERE id = ?').get(id);
+  const item = db.prepare('SELECT id, likes FROM wang_items WHERE id = ?').get(id);
   if (!item) return fail(res, 404, '没有这样东西');
-  const has = db.prepare('SELECT 1 FROM likes WHERE user_id = ? AND item_id = ?').get(req.user.id, id);
+  const has = db.prepare('SELECT 1 FROM wang_likes WHERE user_id = ? AND item_id = ?').get(req.user.id, id);
   const delta = has ? -1 : 1;
-  if (has) db.prepare('DELETE FROM likes WHERE user_id = ? AND item_id = ?').run(req.user.id, id);
-  else db.prepare('INSERT INTO likes (user_id,item_id) VALUES (?,?)').run(req.user.id, id);
-  db.prepare('UPDATE items SET likes = MAX(0, likes + ?) WHERE id = ?').run(delta, id);
-  const likes = db.prepare('SELECT likes FROM items WHERE id = ?').get(id).likes;
+  if (has) db.prepare('DELETE FROM wang_likes WHERE user_id = ? AND item_id = ?').run(req.user.id, id);
+  else db.prepare('INSERT INTO wang_likes (user_id,item_id) VALUES (?,?)').run(req.user.id, id);
+  db.prepare('UPDATE wang_items SET likes = MAX(0, likes + ?) WHERE id = ?').run(delta, id);
+  const likes = db.prepare('SELECT likes FROM wang_items WHERE id = ?').get(id).likes;
   ok(res, { liked: !has, likes });
 });
 
@@ -382,7 +382,7 @@ app.get('/api/items/:id/comments', (req, res) => {
   const list = db
     .prepare(
       `SELECT c.id, c.body, c.created_at, u.name, u.avatar
-       FROM comments c JOIN users u ON u.id = c.user_id
+       FROM wang_comments c JOIN wang_users u ON u.id = c.user_id
        WHERE c.item_id = ? AND c.status = 'show' ORDER BY c.id DESC`
     )
     .all(id);
@@ -393,13 +393,13 @@ app.post('/api/items/:id/comments', requireLogin, (req, res) => {
   const id = parseInt(req.params.id, 10);
   const body = String(req.body.body || '').trim();
   if (body.length < 2 || body.length > 200) return fail(res, 400, '写两到两百个字');
-  const item = db.prepare('SELECT id FROM items WHERE id = ?').get(id);
+  const item = db.prepare('SELECT id FROM wang_items WHERE id = ?').get(id);
   if (!item) return fail(res, 404, '没有这样东西');
   const info = db
-    .prepare("INSERT INTO comments (item_id,user_id,body,status,created_at) VALUES (?,?,?,'show',?)")
+    .prepare("INSERT INTO wang_comments (item_id,user_id,body,status,created_at) VALUES (?,?,?,'show',?)")
     .run(id, req.user.id, body, now());
   const row = db
-    .prepare('SELECT c.id, c.body, c.created_at, u.name, u.avatar FROM comments c JOIN users u ON u.id = c.user_id WHERE c.id = ?')
+    .prepare('SELECT c.id, c.body, c.created_at, u.name, u.avatar FROM wang_comments c JOIN wang_users u ON u.id = c.user_id WHERE c.id = ?')
     .get(info.lastInsertRowid);
   ok(res, { comment: row });
 });
@@ -418,9 +418,9 @@ app.post('/api/bookings', (req, res) => {
 
   const user = currentUser(req);
   const info = db
-    .prepare("INSERT INTO bookings (user_id,name,date,slot,guests,phone,note,status,created_at) VALUES (?,?,?,?,?,?,?,'new',?)")
+    .prepare("INSERT INTO wang_bookings (user_id,name,date,slot,guests,phone,note,status,created_at) VALUES (?,?,?,?,?,?,?,'new',?)")
     .run(user ? user.id : null, String(name || (user ? user.name : '')).slice(0, 12), date, slot, g, phone, String(note || '').slice(0, 80), now());
-  const row = db.prepare('SELECT * FROM bookings WHERE id = ?').get(info.lastInsertRowid);
+  const row = db.prepare('SELECT * FROM wang_bookings WHERE id = ?').get(info.lastInsertRowid);
   ok(res, { booking: row });
 });
 
@@ -441,28 +441,28 @@ app.get('/api/admin/overview', requireAdmin, (req, res) => {
   const byZone = db
     .prepare(
       `SELECT z.code, z.name,
-        (SELECT COUNT(*) FROM items i WHERE i.zone_code = z.code) AS total,
-        (SELECT COUNT(*) FROM items i WHERE i.zone_code = z.code AND i.type = 'catch') AS catches,
-        (SELECT COUNT(*) FROM items i WHERE i.zone_code = z.code AND i.type = 'dish') AS dishes
-       FROM zones z ORDER BY z.sort`
+        (SELECT COUNT(*) FROM wang_items i WHERE i.zone_code = z.code) AS total,
+        (SELECT COUNT(*) FROM wang_items i WHERE i.zone_code = z.code AND i.type = 'catch') AS catches,
+        (SELECT COUNT(*) FROM wang_items i WHERE i.zone_code = z.code AND i.type = 'dish') AS dishes
+       FROM wang_zones z ORDER BY z.sort`
     )
     .all();
   ok(res, {
     data: {
-      items: one('SELECT COUNT(*) c FROM items'),
-      catches: one("SELECT COUNT(*) c FROM items WHERE type = 'catch'"),
-      dishes: one("SELECT COUNT(*) c FROM items WHERE type = 'dish'"),
-      notes: one('SELECT COUNT(*) c FROM notes'),
-      comments: one("SELECT COUNT(*) c FROM comments WHERE status = 'show'"),
-      bookings: one("SELECT COUNT(*) c FROM bookings WHERE status = 'new'"),
-      users: one('SELECT COUNT(*) c FROM users')
+      items: one('SELECT COUNT(*) c FROM wang_items'),
+      catches: one("SELECT COUNT(*) c FROM wang_items WHERE type = 'catch'"),
+      dishes: one("SELECT COUNT(*) c FROM wang_items WHERE type = 'dish'"),
+      notes: one('SELECT COUNT(*) c FROM wang_notes'),
+      comments: one("SELECT COUNT(*) c FROM wang_comments WHERE status = 'show'"),
+      bookings: one("SELECT COUNT(*) c FROM wang_bookings WHERE status = 'new'"),
+      users: one('SELECT COUNT(*) c FROM wang_users')
     },
     byZone,
-    recentBookings: db.prepare('SELECT * FROM bookings ORDER BY id DESC LIMIT 5').all(),
+    recentBookings: db.prepare('SELECT * FROM wang_bookings ORDER BY id DESC LIMIT 5').all(),
     recentComments: db
       .prepare(
         `SELECT c.id, c.body, c.created_at, c.status, u.name, i.name AS itemName
-         FROM comments c JOIN users u ON u.id = c.user_id JOIN items i ON i.id = c.item_id
+         FROM wang_comments c JOIN wang_users u ON u.id = c.user_id JOIN wang_items i ON i.id = c.item_id
          ORDER BY c.id DESC LIMIT 5`
       )
       .all()
@@ -486,7 +486,7 @@ app.get('/api/admin/items', requireAdmin, (req, res) => {
     params.type = type;
   }
   const clause = ' WHERE ' + where.join(' AND ');
-  const total = db.prepare('SELECT COUNT(*) c FROM items i' + clause).get(params).c;
+  const total = db.prepare('SELECT COUNT(*) c FROM wang_items i' + clause).get(params).c;
   const list = db
     .prepare(ITEM_SQL + clause + ' ORDER BY i.id DESC LIMIT @limit OFFSET @offset')
     .all(Object.assign({}, params, { limit: size, offset }));
@@ -522,7 +522,7 @@ app.post('/api/admin/items', requireAdmin, (req, res) => {
   if (!p.name) return fail(res, 400, '名字不能空');
   const slug = String((req.body && req.body.slug) || '').trim() || 'item-' + Date.now().toString(36);
   const info = db
-    .prepare(`INSERT INTO items (slug,name,alias,type,zone_code,season,method,flavor,spec,price,unit,stock,status,in_season,img,gallery,summary,story,steps,likes,views,created_at)
+    .prepare(`INSERT INTO wang_items (slug,name,alias,type,zone_code,season,method,flavor,spec,price,unit,stock,status,in_season,img,gallery,summary,story,steps,likes,views,created_at)
       VALUES (@slug,@name,@alias,@type,@zone_code,@season,@method,@flavor,@spec,@price,@unit,@stock,@status,@in_season,@img,@gallery,@summary,@story,@steps,0,0,@created_at)`)
     .run(Object.assign({}, p, { slug, created_at: now() }));
   ok(res, { id: info.lastInsertRowid });
@@ -533,7 +533,7 @@ app.put('/api/admin/items/:id', requireAdmin, (req, res) => {
   const p = itemPayload(req.body || {});
   if (!p.name) return fail(res, 400, '名字不能空');
   const info = db
-    .prepare(`UPDATE items SET name=@name, alias=@alias, type=@type, zone_code=@zone_code, season=@season,
+    .prepare(`UPDATE wang_items SET name=@name, alias=@alias, type=@type, zone_code=@zone_code, season=@season,
       method=@method, flavor=@flavor, spec=@spec, price=@price, unit=@unit, stock=@stock, status=@status,
       in_season=@in_season, img=@img, gallery=@gallery, summary=@summary, story=@story, steps=@steps WHERE id=@id`)
     .run(Object.assign({}, p, { id }));
@@ -543,10 +543,10 @@ app.put('/api/admin/items/:id', requireAdmin, (req, res) => {
 
 app.delete('/api/admin/items/:id', requireAdmin, (req, res) => {
   const id = parseInt(req.params.id, 10);
-  const info = db.prepare('DELETE FROM items WHERE id = ?').run(id);
-  db.prepare('DELETE FROM favorites WHERE item_id = ?').run(id);
-  db.prepare('DELETE FROM likes WHERE item_id = ?').run(id);
-  db.prepare('DELETE FROM comments WHERE item_id = ?').run(id);
+  const info = db.prepare('DELETE FROM wang_items WHERE id = ?').run(id);
+  db.prepare('DELETE FROM wang_favorites WHERE item_id = ?').run(id);
+  db.prepare('DELETE FROM wang_likes WHERE item_id = ?').run(id);
+  db.prepare('DELETE FROM wang_comments WHERE item_id = ?').run(id);
   ok(res, { removed: info.changes });
 });
 
@@ -561,9 +561,9 @@ app.get('/api/admin/notes', requireAdmin, (req, res) => {
     clause = ' WHERE (title LIKE @q OR category LIKE @q OR author LIKE @q OR excerpt LIKE @q)';
     params.q = '%' + q + '%';
   }
-  const total = db.prepare('SELECT COUNT(*) c FROM notes' + clause).get(params).c;
+  const total = db.prepare('SELECT COUNT(*) c FROM wang_notes' + clause).get(params).c;
   const list = db
-    .prepare('SELECT * FROM notes' + clause + ' ORDER BY id DESC LIMIT @limit OFFSET @offset')
+    .prepare('SELECT * FROM wang_notes' + clause + ' ORDER BY id DESC LIMIT @limit OFFSET @offset')
     .all(Object.assign({}, params, { limit: size, offset }));
   ok(res, paged(list, total, page, size));
 });
@@ -572,7 +572,7 @@ app.post('/api/admin/notes', requireAdmin, (req, res) => {
   const b = req.body || {};
   if (!String(b.title || '').trim()) return fail(res, 400, '标题不能空');
   const info = db
-    .prepare('INSERT INTO notes (slug,title,category,cover,excerpt,body,author,read_min,views,published_at) VALUES (?,?,?,?,?,?,?,?,0,?)')
+    .prepare('INSERT INTO wang_notes (slug,title,category,cover,excerpt,body,author,read_min,views,published_at) VALUES (?,?,?,?,?,?,?,?,0,?)')
     .run(
       String(b.slug || 'note-' + Date.now().toString(36)),
       String(b.title).trim(),
@@ -591,7 +591,7 @@ app.put('/api/admin/notes/:id', requireAdmin, (req, res) => {
   const id = parseInt(req.params.id, 10);
   const b = req.body || {};
   const info = db
-    .prepare('UPDATE notes SET title=?, category=?, cover=?, excerpt=?, body=?, author=?, read_min=?, published_at=? WHERE id=?')
+    .prepare('UPDATE wang_notes SET title=?, category=?, cover=?, excerpt=?, body=?, author=?, read_min=?, published_at=? WHERE id=?')
     .run(
       String(b.title || '').trim(),
       String(b.category || '渔港'),
@@ -608,7 +608,7 @@ app.put('/api/admin/notes/:id', requireAdmin, (req, res) => {
 });
 
 app.delete('/api/admin/notes/:id', requireAdmin, (req, res) => {
-  const info = db.prepare('DELETE FROM notes WHERE id = ?').run(parseInt(req.params.id, 10));
+  const info = db.prepare('DELETE FROM wang_notes WHERE id = ?').run(parseInt(req.params.id, 10));
   ok(res, { removed: info.changes });
 });
 
@@ -623,14 +623,14 @@ app.get('/api/admin/users', requireAdmin, (req, res) => {
     clause = ' WHERE (name LIKE @q OR phone LIKE @q)';
     params.q = '%' + q + '%';
   }
-  const total = db.prepare('SELECT COUNT(*) c FROM users' + clause).get(params).c;
+  const total = db.prepare('SELECT COUNT(*) c FROM wang_users' + clause).get(params).c;
   const list = db
     .prepare(
       `SELECT u.id, u.name, u.phone, u.role, u.avatar, u.bio, u.created_at,
-        (SELECT COUNT(*) FROM favorites f WHERE f.user_id = u.id) AS favs,
-        (SELECT COUNT(*) FROM comments c WHERE c.user_id = u.id) AS comments,
-        (SELECT COUNT(*) FROM bookings b WHERE b.user_id = u.id) AS bookings
-       FROM users u` + clause + ' ORDER BY u.id LIMIT @limit OFFSET @offset'
+        (SELECT COUNT(*) FROM wang_favorites f WHERE f.user_id = u.id) AS favs,
+        (SELECT COUNT(*) FROM wang_comments c WHERE c.user_id = u.id) AS comments,
+        (SELECT COUNT(*) FROM wang_bookings b WHERE b.user_id = u.id) AS bookings
+       FROM wang_users u` + clause + ' ORDER BY u.id LIMIT @limit OFFSET @offset'
     )
     .all(Object.assign({}, params, { limit: size, offset }));
   ok(res, paged(list, total, page, size));
@@ -645,31 +645,31 @@ app.post('/api/admin/users', requireAdmin, (req, res) => {
   if (name.length < 2 || name.length > 12) return fail(res, 400, '称呼写两到十二个字');
   if (!/^1[3-9]\d{9}$/.test(phone)) return fail(res, 400, '手机号是 11 位，以 1 开头');
   if (password.length < 6) return fail(res, 400, '密码至少 6 位');
-  if (db.prepare('SELECT id FROM users WHERE phone = ?').get(phone)) return fail(res, 409, '这个手机号已经注册过');
+  if (db.prepare('SELECT id FROM wang_users WHERE phone = ?').get(phone)) return fail(res, 409, '这个手机号已经注册过');
   const info = db
-    .prepare('INSERT INTO users (name,phone,password,role,avatar,bio,created_at) VALUES (?,?,?,?,?,?,?)')
+    .prepare('INSERT INTO wang_users (name,phone,password,role,avatar,bio,created_at) VALUES (?,?,?,?,?,?,?)')
     .run(name, phone, hashPassword(password), role, String(b.avatar || '#2E4B47'), String(b.bio || '').slice(0, 40), now());
   ok(res, { id: info.lastInsertRowid });
 });
 
 app.put('/api/admin/users/:id', requireAdmin, (req, res) => {
   const id = parseInt(req.params.id, 10);
-  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+  const user = db.prepare('SELECT * FROM wang_users WHERE id = ?').get(id);
   if (!user) return fail(res, 404, '没有这个人');
   const b = req.body || {};
   const name = String(b.name || user.name).trim();
   const role = b.role === 'admin' ? 'admin' : 'user';
   if (name.length < 2 || name.length > 12) return fail(res, 400, '称呼写两到十二个字');
   if (user.role === 'admin' && role === 'user') {
-    const admins = db.prepare("SELECT COUNT(*) c FROM users WHERE role = 'admin'").get().c;
+    const admins = db.prepare("SELECT COUNT(*) c FROM wang_users WHERE role = 'admin'").get().c;
     if (admins <= 1) return fail(res, 400, '至少要留一个管理员');
   }
   if (b.password) {
     if (String(b.password).length < 6) return fail(res, 400, '新密码至少 6 位');
-    db.prepare('UPDATE users SET password = ? WHERE id = ?').run(hashPassword(b.password), id);
-    db.prepare('DELETE FROM sessions WHERE user_id = ?').run(id);
+    db.prepare('UPDATE wang_users SET password = ? WHERE id = ?').run(hashPassword(b.password), id);
+    db.prepare('DELETE FROM wang_sessions WHERE user_id = ?').run(id);
   }
-  db.prepare('UPDATE users SET name = ?, role = ?, avatar = ?, bio = ? WHERE id = ?')
+  db.prepare('UPDATE wang_users SET name = ?, role = ?, avatar = ?, bio = ? WHERE id = ?')
     .run(name, role, String(b.avatar || user.avatar), String(b.bio || '').slice(0, 40), id);
   ok(res, { id });
 });
@@ -677,18 +677,18 @@ app.put('/api/admin/users/:id', requireAdmin, (req, res) => {
 app.delete('/api/admin/users/:id', requireAdmin, (req, res) => {
   const id = parseInt(req.params.id, 10);
   if (id === req.user.id) return fail(res, 400, '不能删自己');
-  const user = db.prepare('SELECT * FROM users WHERE id = ?').get(id);
+  const user = db.prepare('SELECT * FROM wang_users WHERE id = ?').get(id);
   if (!user) return fail(res, 404, '没有这个人');
   if (user.role === 'admin') {
-    const admins = db.prepare("SELECT COUNT(*) c FROM users WHERE role = 'admin'").get().c;
+    const admins = db.prepare("SELECT COUNT(*) c FROM wang_users WHERE role = 'admin'").get().c;
     if (admins <= 1) return fail(res, 400, '至少要留一个管理员');
   }
-  db.prepare('DELETE FROM favorites WHERE user_id = ?').run(id);
-  db.prepare('DELETE FROM likes WHERE user_id = ?').run(id);
-  db.prepare('DELETE FROM comments WHERE user_id = ?').run(id);
-  db.prepare('UPDATE bookings SET user_id = NULL WHERE user_id = ?').run(id);
-  db.prepare('DELETE FROM sessions WHERE user_id = ?').run(id);
-  const info = db.prepare('DELETE FROM users WHERE id = ?').run(id);
+  db.prepare('DELETE FROM wang_favorites WHERE user_id = ?').run(id);
+  db.prepare('DELETE FROM wang_likes WHERE user_id = ?').run(id);
+  db.prepare('DELETE FROM wang_comments WHERE user_id = ?').run(id);
+  db.prepare('UPDATE wang_bookings SET user_id = NULL WHERE user_id = ?').run(id);
+  db.prepare('DELETE FROM wang_sessions WHERE user_id = ?').run(id);
+  const info = db.prepare('DELETE FROM wang_users WHERE id = ?').run(id);
   ok(res, { removed: info.changes });
 });
 
@@ -709,7 +709,7 @@ app.get('/api/admin/comments', requireAdmin, (req, res) => {
     params.q = '%' + q + '%';
   }
   const clause = ' WHERE ' + where.join(' AND ');
-  const base = ' FROM comments c JOIN users u ON u.id = c.user_id JOIN items i ON i.id = c.item_id' + clause;
+  const base = ' FROM wang_comments c JOIN wang_users u ON u.id = c.user_id JOIN wang_items i ON i.id = c.item_id' + clause;
   const total = db.prepare('SELECT COUNT(*) c' + base).get(params).c;
   const list = db
     .prepare('SELECT c.*, u.name, i.name AS itemName' + base + ' ORDER BY c.id DESC LIMIT @limit OFFSET @offset')
@@ -719,12 +719,12 @@ app.get('/api/admin/comments', requireAdmin, (req, res) => {
 
 app.patch('/api/admin/comments/:id', requireAdmin, (req, res) => {
   const status = req.body && req.body.status === 'hidden' ? 'hidden' : 'show';
-  const info = db.prepare('UPDATE comments SET status = ? WHERE id = ?').run(status, parseInt(req.params.id, 10));
+  const info = db.prepare('UPDATE wang_comments SET status = ? WHERE id = ?').run(status, parseInt(req.params.id, 10));
   ok(res, { updated: info.changes, status });
 });
 
 app.delete('/api/admin/comments/:id', requireAdmin, (req, res) => {
-  const info = db.prepare('DELETE FROM comments WHERE id = ?').run(parseInt(req.params.id, 10));
+  const info = db.prepare('DELETE FROM wang_comments WHERE id = ?').run(parseInt(req.params.id, 10));
   ok(res, { removed: info.changes });
 });
 
@@ -743,21 +743,21 @@ app.get('/api/admin/bookings', requireAdmin, (req, res) => {
     params.q = '%' + q + '%';
   }
   const clause = ' WHERE ' + where.join(' AND ');
-  const total = db.prepare('SELECT COUNT(*) c FROM bookings' + clause).get(params).c;
+  const total = db.prepare('SELECT COUNT(*) c FROM wang_bookings' + clause).get(params).c;
   const list = db
-    .prepare('SELECT * FROM bookings' + clause + ' ORDER BY id DESC LIMIT @limit OFFSET @offset')
+    .prepare('SELECT * FROM wang_bookings' + clause + ' ORDER BY id DESC LIMIT @limit OFFSET @offset')
     .all(Object.assign({}, params, { limit: size, offset }));
   ok(res, paged(list, total, page, size));
 });
 
 app.patch('/api/admin/bookings/:id', requireAdmin, (req, res) => {
   const status = ['new', 'ok', 'cancel'].includes(req.body && req.body.status) ? req.body.status : 'ok';
-  const info = db.prepare('UPDATE bookings SET status = ? WHERE id = ?').run(status, parseInt(req.params.id, 10));
+  const info = db.prepare('UPDATE wang_bookings SET status = ? WHERE id = ?').run(status, parseInt(req.params.id, 10));
   ok(res, { updated: info.changes, status });
 });
 
 app.delete('/api/admin/bookings/:id', requireAdmin, (req, res) => {
-  const info = db.prepare('DELETE FROM bookings WHERE id = ?').run(parseInt(req.params.id, 10));
+  const info = db.prepare('DELETE FROM wang_bookings WHERE id = ?').run(parseInt(req.params.id, 10));
   ok(res, { removed: info.changes });
 });
 
