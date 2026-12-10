@@ -72,7 +72,7 @@ js/wang_account.js     我的
 js/wang_admin.js       后台
 assets/img/            15 张本地图片
 assets/fonts/          本地字体（Noto Serif SC / Noto Sans SC / Noto Sans Mono 的 woff2 子集）
-assets/icons/sprite.svg 自定义图标集（28 个，<use> 引用）
+assets/icons/sprite.svg 自定义图标集（28 个，iconfont.cn 来源，<use> 引用）
 24001060416-王云鹤-interface.md   接口文档
 24001060416-王云鹤-database.md    数据库文档
 24001060416-王云鹤-prompt.md      提示词记录
@@ -111,7 +111,7 @@ assets/icons/sprite.svg 自定义图标集（28 个，<use> 引用）
 - **三个完整实体**：海货与食单、笔记、用户。每个都能**增、删、改、查（列表）**，列表都带**搜索**和**分页**（`page` / `size`，返回 `pages`）。
 - **覆盖主要内容**：条目表单覆盖价格、库存、状态、时令、渔法、图集、正文、步骤；笔记表单覆盖栏目、封面、摘要、正文；用户表单覆盖称呼、手机、密码、角色、头像色、简介。
 - **拦截**：所有 `/api/admin/*` 走 `requireAdmin`，未登录 401，非管理员 403。前端未登录访问 `admin.html` 直接跳登录并带 `?next=`。
-- **仪表盘**：四项计数、最近预订/评论、分区分布条形图。
+- **仪表盘**：四项计数、最近预订/评论、分区分布堆叠柱状图（本地 ECharts 渲染，数据来自统计接口）。
 
 ## 六、JavaScript 效果（≥6 个，实际 10 个）
 
@@ -132,7 +132,7 @@ assets/icons/sprite.svg 自定义图标集（28 个，<use> 引用）
 
 - **图片**：15 张全部在 `assets/img/`，jpg，来自图像生成后裁切调色，没有外链，也没有用带文字的截图充当配图。
 - **字体**：Noto Serif SC / Noto Sans SC / Noto Sans Mono，按 unicode-range 拆成本地 woff2 子集，`assets/fonts/fonts.css` 引用，断网也不掉版式。
-- **图标**：`assets/icons/sprite.svg` 自绘 28 个线性图标（搜索、桃心、评论、船、日历、图表、编辑、删除等），用 `<use href="...#id">` 引用。使用位置：导航栏、卡片收藏按钮、详情操作、页脚、后台侧栏与表格操作列（远超 3 处），没有使用 emoji 或图标字体。
+- **图标**：`assets/icons/sprite.svg` 共 28 个线性图标，其中 25 个来自 [iconfont.cn](https://www.iconfont.cn) 图标库（本地下载的 SVG，非 CDN 引用），搜索、桃心、评论、船、日历、编辑、删除等；用 `<use href="...#id">` 引用。使用位置：导航栏、卡片收藏按钮、详情操作、页脚、后台侧栏与表格操作列（远超 3 处），没有使用 emoji。
 
 ---
 
