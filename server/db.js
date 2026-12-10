@@ -237,6 +237,19 @@ function seedAll() {
   insertFav.run(2, 3, now());
   insertFav.run(3, 9, now());
 
+  const insertLike = db.prepare('INSERT INTO wang_likes (user_id,item_id) VALUES (?,?)');
+  insertLike.run(2, 1);
+  insertLike.run(3, 1);
+  insertLike.run(3, 9);
+
+  const insertBooking = db.prepare(
+    'INSERT INTO wang_bookings (user_id,name,date,slot,guests,phone,note,status,created_at) VALUES (?,?,?,?,?,?,?,?,?)'
+  );
+  const d = (offset) => new Date(Date.now() + offset * 86400000).toISOString().slice(0, 10);
+  insertBooking.run(2, '林珊', d(2), '18:30', 4, '13900000000', '有一位不吃辣，其余正常。', 'new', now());
+  insertBooking.run(null, '王先生', d(2), '19:30', 2, '13612349876', '靠窗的位子。', 'ok', now());
+  insertBooking.run(null, '刘女士', d(3), '17:30', 6, '13388665520', '', 'new', now());
+
   console.log('[db] seeded', seed.items.length, 'items /', seed.notes.length, 'notes');
 }
 
