@@ -12,6 +12,10 @@ data/
 npm-debug.log*
 .uploads/
 .workbuddy/
+.screenshots/
+.trae-html-share-packages/
+temp-*.js
+temp-*.html
 .DS_Store
 Thumbs.db
 
