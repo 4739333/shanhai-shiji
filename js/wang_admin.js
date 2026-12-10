@@ -7,6 +7,7 @@
 
   const wang_admin = {
     view: 'dash',
+    _chart: null,
     q: { items: '', notes: '', users: '', comments: '', bookings: '' },
     page: { items: 1, notes: 1, users: 1, comments: 1, bookings: 1 },
     size: { items: 8, notes: 6, users: 8, comments: 8, bookings: 8 },
@@ -103,15 +104,23 @@
         }).join('')
       : '<p class="wang_hint">还没有评论。</p>';
 
-    const max = Math.max.apply(null, res.byZone.map(function (z) { return z.total; }).concat([1]));
-    document.getElementById('wang_zones').innerHTML = res.byZone.map(function (z) {
-      return '<div class="wang_zonebar">' +
-        '<span class="wang_zonebar__name">' + wang_esc(z.name) + '</span>' +
-        '<span class="wang_zonebar__track"><i style="width:' + Math.max(4, Math.round((z.total / max) * 100)) + '%"></i></span>' +
-        '<span class="wang_zonebar__num">' + z.total + '</span>' +
-        '<span class="wang_meta">野生 ' + z.catches + ' · 食单 ' + z.dishes + '</span>' +
-      '</div>';
-    }).join('');
+    /* 分区分布：ECharts 堆叠柱状图，数据来自统计接口，不写死 */
+    const el = document.getElementById('wang_zones');
+    if (!wang_admin._chart) wang_admin._chart = echarts.init(el);
+    wang_admin._chart.setOption({
+      grid: { left: 90, right: 24, top: 30, bottom: 26 },
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+      legend: { data: ['野生海货', '食单菜品'], top: 0, textStyle: { fontSize: 12, color: '#5a6b67' } },
+      xAxis: { type: 'category', data: res.byZone.map(function (z) { return z.name; }),
+        axisLine: { lineStyle: { color: '#c9d2cf' } }, axisTick: { show: false } },
+      yAxis: { type: 'value', minInterval: 1, axisLine: { show: false }, splitLine: { lineStyle: { color: '#e4e9e7' } } },
+      series: [
+        { name: '野生海货', type: 'bar', stack: 'total', barMaxWidth: 34,
+          itemStyle: { color: '#b98a2f' }, data: res.byZone.map(function (z) { return z.catches; }) },
+        { name: '食单菜品', type: 'bar', stack: 'total', barMaxWidth: 34,
+          itemStyle: { color: '#3e5c56' }, data: res.byZone.map(function (z) { return z.dishes; }) }
+      ]
+    });
   }
 
   /* ---------- 实体一：海货与食单 ---------- */
@@ -693,6 +702,9 @@
   }
 
   window.addEventListener('DOMContentLoaded', function () {
+    window.addEventListener('resize', function () {
+      if (wang_admin._chart) wang_admin._chart.resize();
+    });
     const start = function () { wang_init(); };
     if (wang_state.ready) start();
     else {

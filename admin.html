@@ -7,6 +7,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>后台管理｜大连寻鲜记 · 山海食集</title>
 <meta name="description" content="海货、食单、笔记、用户、评论与预订的后台管理。">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="后台管理｜大连寻鲜记 · 山海食集">
+  <meta property="og:description" content="山海食集后台——海货与食单、笔记、用户三个实体的增删改查，评论与预订审核。">
 <meta name="theme-color" content="#16211F">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%23EFF1EC'/%3E%3Cpath d='M3 20c4.4-3.2 8.8-3.2 13 0s8.6 3.2 13 0' fill='none' stroke='%2316211F' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='11' r='3.4' fill='%23A9761B'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/fonts/fonts.css">
@@ -78,8 +81,8 @@
       </div>
       <div class="wang_admin__card" style="margin-top:20px">
         <h3>分区分布</h3>
-        <p class="wang_hint" style="margin-bottom:14px">每个水深带上了多少样东西，条形按最大值等比。</p>
-        <div id="wang_zones"></div>
+        <p class="wang_hint" style="margin-bottom:14px">每个水深带上了多少样东西，堆叠柱状图，数据来自 /api/admin/overview 统计接口，由本地 ECharts 渲染。</p>
+        <div id="wang_zones" style="height:320px"></div>
       </div>
       <div class="wang_admin__card" style="margin-top:20px">
         <h3>说明</h3>
@@ -316,6 +319,7 @@
   </div>
 </div>
 
+<script src="assets/vendor/echarts.min.js"></script>
 <script src="js/wang_shared.js"></script>
 <script src="js/wang_admin.js"></script>
 </body>
