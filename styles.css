@@ -266,6 +266,10 @@ input, select, textarea { font: inherit; color: inherit; }
 .wang_hero__actions { display: flex; align-items: center; gap: 20px; margin-top: 32px; flex-wrap: wrap; }
 .wang_hero__cap { position: absolute; left: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: 6px 28px; padding: 13px 24px; background: var(--wang_paper); font-family: var(--wang_mono); font-size: 11px; color: var(--wang_ink2); font-variant-numeric: tabular-nums; }
 .wang_hero__cap b { font-weight: 500; color: var(--wang_ink); }
+/* 潮位线：canvas 画三道水波，压在首屏下沿，只做氛围不挡内容 */
+.wang_tide { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 176px; pointer-events: none; z-index: 1; }
+.wang_hero__in { z-index: 2; }
+.wang_hero__cap { z-index: 3; }
 
 .wang_marquee { border-bottom: 1px solid var(--wang_line); background: var(--wang_paper2); }
 .wang_marquee__in { display: flex; flex-wrap: wrap; gap: 8px 48px; padding: 14px 0; }

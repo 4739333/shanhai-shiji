@@ -18,6 +18,108 @@
     return 3;
   }
 
+  /* ---------- 潮位线：首屏下沿的 canvas 水波 ----------
+     三道不同波长/速度的正弦叠在一起，模拟潮水来回；只画线不铺色，避免盖住首屏照片。
+     不可见（滚出视口）或标签页隐藏时停帧，减少无谓绘制。 */
+
+  function wang_tide() {
+    const cv = document.getElementById('wang_tide');
+    if (!cv || !cv.getContext) return;
+    const ctx = cv.getContext('2d');
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let w = 0;
+    let h = 0;
+    let raf = 0;
+    let clock = 0;
+    let last = 0;
+    let onScreen = true;
+
+    const waves = [
+      { amp: 7, len: 300, speed: 0.55, y: 0.46, color: 'rgba(22, 33, 31, 0.30)', width: 1 },
+      { amp: 11, len: 460, speed: 0.36, y: 0.58, color: 'rgba(169, 118, 27, 0.46)', width: 1.3 },
+      { amp: 16, len: 640, speed: 0.22, y: 0.72, color: 'rgba(22, 33, 31, 0.18)', width: 1 }
+    ];
+
+    function wang_size() {
+      const box = cv.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      w = Math.max(1, Math.round(box.width));
+      h = Math.max(1, Math.round(box.height));
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+
+    function wang_draw() {
+      ctx.clearRect(0, 0, w, h);
+
+      const deep = ctx.createLinearGradient(0, h * 0.55, 0, h);
+      deep.addColorStop(0, 'rgba(22, 33, 31, 0)');
+      deep.addColorStop(1, 'rgba(22, 33, 31, 0.07)');
+      ctx.fillStyle = deep;
+      ctx.fillRect(0, h * 0.55, w, h * 0.45);
+
+      waves.forEach(function (wv, i) {
+        const base = h * wv.y;
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 4) {
+          const y = base
+            + Math.sin((x / wv.len) * Math.PI * 2 + clock * wv.speed + i * 1.7) * wv.amp
+            + Math.sin((x / (wv.len * 0.43)) * Math.PI * 2 - clock * wv.speed * 1.6) * wv.amp * 0.34;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = wv.color;
+        ctx.lineWidth = wv.width;
+        ctx.stroke();
+      });
+    }
+
+    function wang_loop(now) {
+      if (!last) last = now;
+      clock += Math.min(48, now - last) / 1000;
+      last = now;
+      wang_draw();
+      raf = window.requestAnimationFrame(wang_loop);
+    }
+
+    function wang_start() {
+      if (calm || raf || !onScreen || document.hidden) return;
+      last = 0;
+      raf = window.requestAnimationFrame(wang_loop);
+    }
+
+    function wang_stop() {
+      if (!raf) return;
+      window.cancelAnimationFrame(raf);
+      raf = 0;
+    }
+
+    wang_size();
+    wang_draw();
+    wang_start();
+
+    let rt = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(rt);
+      rt = setTimeout(function () {
+        wang_size();
+        wang_draw();
+      }, 180);
+    });
+
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        onScreen = entries[0].isIntersecting;
+        onScreen ? wang_start() : wang_stop();
+      }, { threshold: 0.01 }).observe(cv);
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      document.hidden ? wang_stop() : wang_start();
+    });
+  }
+
   /* ---------- 到港轮播 ---------- */
 
   function wang_renderCarousel() {
@@ -295,6 +397,7 @@
 
     wang_bindCarousel();
     wang_bindBooking();
+    wang_tide();
   }
 
   window.addEventListener('DOMContentLoaded', wang_init);
