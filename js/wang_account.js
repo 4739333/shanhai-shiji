@@ -31,6 +31,9 @@
     wang_els('[data-wang_color]').forEach(function (b) {
       b.classList.toggle('wang_is-on', b.dataset.wang_color.toLowerCase() === wang_account.color.toLowerCase());
     });
+    /* 侧栏收藏数直接用 /api/auth/me 返回的计数，避免未点开「收藏」面板时一直显示 0 */
+    const favCount = document.getElementById('wang_favCount');
+    if (favCount && wang_state.counts) favCount.textContent = wang_state.counts.fav || 0;
   }
 
   function wang_renderFav(list) {
