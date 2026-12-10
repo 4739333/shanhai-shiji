@@ -151,7 +151,7 @@ function wang_img(name) {
 }
 
 function wang_icon(name, cls) {
-  return '<svg class="wang_icon ' + (cls || '') + '" aria-hidden="true"><use href="assets/icons/sprite.svg#i-' + name + '"></use></svg>';
+  return '<svg class="wang_icon ' + (cls || '') + '" aria-hidden="true"><use href="assets/iconfont/sprite.svg#i-' + name + '"></use></svg>';
 }
 
 let wang_toastTimer = null;
