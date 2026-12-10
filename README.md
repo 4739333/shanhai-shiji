@@ -72,7 +72,7 @@ js/wang_account.js     我的
 js/wang_admin.js       后台
 assets/img/            15 张本地图片
 assets/fonts/          本地字体（Noto Serif SC / Noto Sans SC / Noto Sans Mono 的 woff2 子集）
-assets/icons/sprite.svg 自定义图标集（28 个，iconfont.cn 来源，<use> 引用）
+assets/icons/sprite.svg 自定义图标集（28 个，全部 iconfont.cn 来源，<use> 引用）
 24001060416-王云鹤-interface.md   接口文档
 24001060416-王云鹤-database.md    数据库文档
 24001060416-王云鹤-prompt.md      提示词记录
@@ -132,7 +132,7 @@ assets/icons/sprite.svg 自定义图标集（28 个，iconfont.cn 来源，<use>
 
 - **图片**：15 张全部在 `assets/img/`，jpg，来自图像生成后裁切调色，没有外链，也没有用带文字的截图充当配图。
 - **字体**：Noto Serif SC / Noto Sans SC / Noto Sans Mono，按 unicode-range 拆成本地 woff2 子集，`assets/fonts/fonts.css` 引用，断网也不掉版式。
-- **图标**：`assets/icons/sprite.svg` 共 28 个线性图标，其中 25 个来自 [iconfont.cn](https://www.iconfont.cn) 图标库（本地下载的 SVG，非 CDN 引用），搜索、桃心、评论、船、日历、编辑、删除等；用 `<use href="...#id">` 引用。使用位置：导航栏、卡片收藏按钮、详情操作、页脚、后台侧栏与表格操作列（远超 3 处），没有使用 emoji。
+- **图标**：`assets/icons/sprite.svg` 共 28 个线性图标，全部来自 [iconfont.cn](https://www.iconfont.cn) 图标库（本地下载的 SVG，非 CDN 引用），搜索、桃心、评论、船、日历、编辑、删除等；用 `<use href="...#id">` 引用。使用位置：导航栏、卡片收藏按钮、详情操作、页脚、后台侧栏与表格操作列（远超 3 处），没有使用 emoji。
 
 ---
 
