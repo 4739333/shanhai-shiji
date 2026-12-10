@@ -69,7 +69,7 @@
       box.innerHTML =
         '<div class="wang_airesult__list">' + rows + '</div>' +
         '<p class="wang_airesult__why">' + wang_esc(res.reason || '') + '</p>' +
-        '<p class="wang_airesult__sum">合住 ' + res.guests + ' 人，共 ' + res.combo.length + ' 道，合计 ' +
+        '<p class="wang_airesult__sum">按 ' + res.guests + ' 人配，共 ' + res.combo.length + ' 道，合计 ¥' +
         wang_money(res.total) + over + '　·　由 ' + wang_esc(res.model) + ' 生成</p>';
     }).catch(function (err) {
       box.innerHTML = '<p class="wang_airesult__why wang_airesult__why--bad">' + wang_esc(err.message) + '</p>';

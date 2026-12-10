@@ -785,7 +785,8 @@ app.post('/api/ai/dish', async (req, res) => {
     '本店今日菜单：\n' + menuText +
     '\n\n请为 ' + guests + ' 位客人配一桌' + (taste ? '，口味偏好：' + taste : '') +
     '，总价控制在 ' + budget + ' 元以内，不必花光预算，分量按人数搭配。' +
-    '只能从上面的菜单里选。回复只能是 JSON：{"ids":[菜品编号数组],"reason":"不超过 80 字的搭配理由"}，不要输出 JSON 以外的任何内容。';
+    '只能从上面的菜单里选。回复只能是 JSON：{"ids":[菜品编号数组],"reason":"不超过 80 字的搭配理由"}，不要输出 JSON 以外的任何内容。' +
+    '注意：reason 里不要出现任何数字（人数、单价、总价都不要写），只讲口味和搭配思路，价格由服务端计算后展示。';
 
   try {
     const r = await fetch((process.env.LLM_BASE_URL || 'https://api.siliconflow.cn/v1') + '/chat/completions', {
@@ -823,12 +824,19 @@ app.post('/api/ai/dish', async (req, res) => {
     if (!picked.length) return fail(res, 502, 'AI 选的菜不在菜单里');
 
     const total = picked.reduce((s, d) => s + d.price, 0);
+    /* 小模型算不准钱：把理由里带价格/数字的分句剔掉，总价一律以服务端实算为准 */
+    const reason = String(combo.reason || '')
+      .split(/(?<=[，。；、])/)
+      .filter((seg) => !/(总价|合计|一共|共计|\d+\s*元|¥|￥)/.test(seg))
+      .join('')
+      .replace(/[，、；]\s*$/, '')
+      .trim();
     ok(res, {
       combo: picked,
       total,
       guests,
       budget,
-      reason: String(combo.reason || '').slice(0, 120),
+      reason: (reason || '按今天的到港配的，清淡为主。').slice(0, 120),
       model: data.model || 'deepseek-chat'
     });
   } catch (err) {
