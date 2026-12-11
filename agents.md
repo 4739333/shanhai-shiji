@@ -52,9 +52,9 @@
 ├── server/
 │   ├── db.js            SQLite 连接、建表、密码哈希、种子写入
 │   └── seed.js          种子数据
-├── 24001060416-王云鹤-interface.md   接口文档
-├── 24001060416-王云鹤-database.md    数据库文档
-├── 24001060416-王云鹤-prompt.md      提示词记录
+├── 24001060416-wangyunhe-interface.md   接口文档
+├── 24001060416-wangyunhe-database.md    数据库文档
+├── 24001060416-wangyunhe-prompt.md      提示词记录
 ├── data/                运行时生成 app.db（不入库）
 └── server.js            Express 入口：路由、鉴权、静态文件
 ```
