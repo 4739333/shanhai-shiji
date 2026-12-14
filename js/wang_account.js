@@ -5,7 +5,7 @@
 
   const wang_account = { color: '#2E4B47', user: null, loaded: {} };
 
-  function wang_panel(name) {
+  function wang_panel(name) { /* 〔报告索引：效果2 四面板切换〕 */
     ['profile', 'fav', 'comments', 'bookings'].forEach(function (key) {
       const el = document.getElementById('wang_panel_' + key);
       if (el) el.hidden = key !== name;
@@ -17,7 +17,7 @@
     if (title) title.textContent = titles[name] || '资料';
   }
 
-  function wang_paintUser(user) {
+  function wang_paintUser(user) { /* 〔报告索引：11.2-5 收藏数/头像色渲染〕 */
     wang_account.user = user;
     wang_account.color = user.avatar || '#2E4B47';
     document.getElementById('wang_avatar').style.background = wang_account.color;
@@ -133,7 +133,7 @@
       } finally { btn.disabled = false; }
     });
 
-    const pwdForm = document.getElementById('wang_pwdForm');
+    const pwdForm = document.getElementById('wang_pwdForm'); /* 〔报告索引：效果5 改密码校验〕 */
     if (pwdForm) pwdForm.addEventListener('submit', async function (e) {
       e.preventDefault();
       const msg = document.getElementById('wang_pwdmsg');

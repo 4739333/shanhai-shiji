@@ -16,7 +16,7 @@ db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
 db.exec(`
-CREATE TABLE IF NOT EXISTS wang_users (
+CREATE TABLE IF NOT EXISTS wang_users ( -- 〔报告索引：表1 用户〕
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   name TEXT NOT NULL,
   phone TEXT NOT NULL UNIQUE,
@@ -27,14 +27,14 @@ CREATE TABLE IF NOT EXISTS wang_users (
   created_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS wang_sessions (
+CREATE TABLE IF NOT EXISTS wang_sessions ( -- 〔报告索引：表2 登录态〕
   token TEXT PRIMARY KEY,
   user_id INTEGER NOT NULL,
   created_at TEXT NOT NULL,
   FOREIGN KEY (user_id) REFERENCES wang_users(id) ON DELETE CASCADE
 );
 
-CREATE TABLE IF NOT EXISTS wang_zones (
+CREATE TABLE IF NOT EXISTS wang_zones ( -- 〔报告索引：表3 水深分区〕
   code TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   depth TEXT NOT NULL,
@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS wang_zones (
   sort INTEGER NOT NULL DEFAULT 0
 );
 
-CREATE TABLE IF NOT EXISTS wang_items (
+CREATE TABLE IF NOT EXISTS wang_items ( -- 〔报告索引：表4 海货与食单〕
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   slug TEXT NOT NULL UNIQUE,
   name TEXT NOT NULL,
@@ -71,7 +71,7 @@ CREATE TABLE IF NOT EXISTS wang_items (
   created_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS wang_notes (
+CREATE TABLE IF NOT EXISTS wang_notes ( -- 〔报告索引：表5 渔港笔记〕
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   slug TEXT NOT NULL UNIQUE,
   title TEXT NOT NULL,
@@ -85,20 +85,20 @@ CREATE TABLE IF NOT EXISTS wang_notes (
   published_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS wang_favorites (
+CREATE TABLE IF NOT EXISTS wang_favorites ( -- 〔报告索引：表6 收藏〕
   user_id INTEGER NOT NULL,
   item_id INTEGER NOT NULL,
   created_at TEXT NOT NULL,
   PRIMARY KEY (user_id, item_id)
 );
 
-CREATE TABLE IF NOT EXISTS wang_likes (
+CREATE TABLE IF NOT EXISTS wang_likes ( -- 〔报告索引：表7 点赞〕
   user_id INTEGER NOT NULL,
   item_id INTEGER NOT NULL,
   PRIMARY KEY (user_id, item_id)
 );
 
-CREATE TABLE IF NOT EXISTS wang_comments (
+CREATE TABLE IF NOT EXISTS wang_comments ( -- 〔报告索引：表8 评论〕
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   item_id INTEGER NOT NULL,
   user_id INTEGER NOT NULL,
@@ -107,7 +107,7 @@ CREATE TABLE IF NOT EXISTS wang_comments (
   created_at TEXT NOT NULL
 );
 
-CREATE TABLE IF NOT EXISTS wang_bookings (
+CREATE TABLE IF NOT EXISTS wang_bookings ( -- 〔报告索引：表9 预订〕
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id INTEGER,
   name TEXT NOT NULL DEFAULT '',
@@ -126,7 +126,7 @@ CREATE INDEX IF NOT EXISTS idx_notes_cat ON wang_notes(category);
 CREATE INDEX IF NOT EXISTS idx_comments_item ON wang_comments(item_id);
 `);
 
-function hashPassword(plain) {
+function hashPassword(plain) { /* 〔报告索引：3.1 scrypt加盐哈希〕 */
   const salt = crypto.randomBytes(8).toString('hex');
   const hash = crypto.scryptSync(String(plain), salt, 32).toString('hex');
   return salt + ':' + hash;
@@ -147,7 +147,7 @@ function now() {
   return new Date().toISOString();
 }
 
-function seedAll() {
+function seedAll() { /* 〔报告索引：3.1 首次启动种子写入〕 */
   const insertZone = db.prepare(
     'INSERT INTO wang_zones (code,name,depth,temp,substrate,flow,note,sort) VALUES (@code,@name,@depth,@temp,@substrate,@flow,@note,@sort)'
   );

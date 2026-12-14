@@ -20,7 +20,7 @@
     if (el && el.parentNode) el.parentNode.classList.toggle('wang_is-bad', !!message);
   }
 
-  function wang_login() {
+  function wang_login() { /* 〔报告索引：效果5 登录校验〕 */
     const form = document.getElementById('wang_loginForm');
     if (!form) return;
     const phone = document.getElementById('wang_phone');
@@ -56,7 +56,7 @@
     if (p) phone.value = p;
   }
 
-  function wang_register() {
+  function wang_register() { /* 〔报告索引：效果5 注册四次校验〕 */
     const form = document.getElementById('wang_regForm');
     if (!form) return;
     const name = document.getElementById('wang_name');

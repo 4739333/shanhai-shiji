@@ -38,7 +38,7 @@
     }
   }
 
-  /* AI 配一桌：把人数 / 预算 / 口味交给后端，由后端调用 DeepSeek */
+  /* AI 配一桌：把人数 / 预算 / 口味交给后端，由后端调用 DeepSeek 〔报告索引：扩展① 前端入口〕 */
   function wang_aiSubmit(e) {
     e.preventDefault();
     const btn = document.getElementById('wang_aiBtn');

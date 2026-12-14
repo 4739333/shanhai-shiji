@@ -13,7 +13,7 @@ const wang_state = {
 
 /* ---------------- 接口 ---------------- */
 
-async function wang_fetch(path, options) {
+async function wang_fetch(path, options) { /* 〔报告索引：3.2 统一请求封装〕 */
   const opt = options || {};
   const headers = Object.assign({ 'Content-Type': 'application/json' }, opt.headers || {});
   if (wang_state.token) headers.Authorization = 'Bearer ' + wang_state.token;
@@ -150,7 +150,7 @@ function wang_img(name) {
   return WANG_IMG + (name || 'hero-port.jpg');
 }
 
-function wang_icon(name, cls) {
+function wang_icon(name, cls) { /* 〔报告索引：扩展④ iconfont图标注入〕 */
   return '<svg class="wang_icon ' + (cls || '') + '" aria-hidden="true"><use href="assets/iconfont/sprite.svg#i-' + name + '"></use></svg>';
 }
 
@@ -177,7 +177,7 @@ function wang_scrollTo(sel, offset) {
   window.scrollTo({ top, behavior: 'smooth' });
 }
 
-function wang_debounce(fn, wait) {
+function wang_debounce(fn, wait) { /* 〔报告索引：效果6 搜索防抖〕 */
   let timer = null;
   return function () {
     const args = arguments;
@@ -187,7 +187,7 @@ function wang_debounce(fn, wait) {
 }
 
 /* 最近浏览（本地存储） */
-const wang_recent = {
+const wang_recent = { /* 〔报告索引：效果4 本地存储·最近浏览〕 */
   key: 'wang_recent',
   list() {
     try { return JSON.parse(localStorage.getItem(this.key) || '[]'); } catch (e) { return []; }
@@ -202,7 +202,7 @@ const wang_recent = {
 
 /* ---------------- 卡片渲染 ---------------- */
 
-function wang_card(item) {
+function wang_card(item) { /* 〔报告索引：卡片渲染 4:3图+名称/别名/价格/标签〕 */
   const out = item.stock <= 0 || item.status === 'soldout';
   const flag = out
     ? '<span class="wang_card__flag wang_card__flag--out">售完</span>'
@@ -249,7 +249,7 @@ function wang_noteCard(note) {
 
 /* ---------------- 外壳 ---------------- */
 
-function wang_shell() {
+function wang_shell() { /* 〔报告索引：效果6 全局搜索面板注入〕 */
   if (!document.getElementById('wang_searchpanel')) {
     const panel = document.createElement('div');
     panel.className = 'wang_searchpanel';
@@ -304,7 +304,7 @@ function wang_shell() {
   const nav = document.getElementById('wang_nav');
   const top = document.getElementById('wang_top');
   let ticking = false;
-  function onScroll() {
+  function onScroll() { /* 〔报告索引：效果3 滚动监听·导航变实/返回顶部〕 */
     const y = window.scrollY;
     if (nav) nav.classList.toggle('wang_is-scrolled', y > 8);
     if (top) top.classList.toggle('wang_is-on', y > 700);
@@ -396,7 +396,7 @@ function wang_shell() {
 
   /* 入场 */
   const reveals = wang_els('.wang_reveal');
-  if ('IntersectionObserver' in window && reveals.length) {
+  if ('IntersectionObserver' in window && reveals.length) { /* 〔报告索引：效果3 内容渐入 + 动画2〕 */
     const io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) {
         if (en.isIntersecting) { en.target.classList.add('wang_is-in'); io.unobserve(en.target); }
@@ -441,7 +441,7 @@ function wang_paintAuth() {
 }
 
 /* 收藏按钮统一处理 */
-function wang_bindFav(scope) {
+function wang_bindFav(scope) { /* 〔报告索引：效果8 收藏点赞〕 */
   (scope || document).addEventListener('click', async function (e) {
     const btn = e.target.closest('[data-wang_fav]');
     if (!btn) return;

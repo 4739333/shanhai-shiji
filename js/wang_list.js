@@ -3,7 +3,7 @@
 (function () {
   'use strict';
 
-  const wang_list = {
+  const wang_list = { /* 〔报告索引：效果6/7 筛选搜索与分页状态〕 */
     page: 1,
     size: 9,
     zone: '',

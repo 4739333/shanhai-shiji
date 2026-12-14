@@ -14,7 +14,7 @@
     return Number(new URLSearchParams(location.search).get('id') || 0);
   }
 
-  function wang_setGallery(i) {
+  function wang_setGallery(i) { /* 〔报告索引：效果1 图集轮播〕 */
     if (!wang_detail.gallery.length) return;
     wang_detail.gi = (i + wang_detail.gallery.length) % wang_detail.gallery.length;
     const img = document.getElementById('wang_mainImg');
@@ -38,7 +38,7 @@
     wang_setGallery(0);
   }
 
-  function wang_render(item, related, comments) {
+  function wang_render(item, related, comments) { /* 〔报告索引：详情渲染与相关推荐〕 */
     wang_detail.item = item;
     wang_detail.comments = comments;
 
@@ -104,7 +104,7 @@
     box.innerHTML = related && related.length ? related.map(wang_card).join('') : '<p class="wang_hint">暂时没有相似的。</p>';
   }
 
-  function wang_renderComments() {
+  function wang_renderComments() { /* 〔报告索引：效果9 评论〕 */
     const list = wang_detail.comments || [];
     const box = document.getElementById('wang_clist');
     const count = document.getElementById('wang_ccount');
@@ -120,7 +120,7 @@
       : '<p class="wang_hint" style="padding:18px 0">第一次来的话，吃完说两句。</p>';
   }
 
-  function wang_bindActions() {
+  function wang_bindActions() { /* 〔报告索引：效果8 收藏点赞 + 效果2 选项卡〕 */
     const fav = document.getElementById('wang_favBtn');
     if (fav) fav.addEventListener('click', async function () {
       if (!wang_state.user) return wang_auth.needLogin('detail.html?id=' + wang_detail.item.id);

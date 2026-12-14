@@ -26,11 +26,11 @@ app.use((req, res, next) => {
 
 /* ---------------- 工具 ---------------- */
 
-function fail(res, status, message) {
+function fail(res, status, message) { /* 〔报告索引：3.1 统一响应〕 */
   return res.status(status).json({ ok: false, message });
 }
 
-function ok(res, data) {
+function ok(res, data) { /* 〔报告索引：3.1 统一响应〕 */
   return res.json(Object.assign({ ok: true }, data));
 }
 
@@ -53,14 +53,14 @@ function publicUser(u) {
   return { id: u.id, name: u.name, phone: u.phone, role: u.role, avatar: u.avatar, bio: u.bio, createdAt: u.created_at };
 }
 
-function requireLogin(req, res, next) {
+function requireLogin(req, res, next) { /* 〔报告索引：3.1 鉴权中间件〕 */
   const u = currentUser(req);
   if (!u) return fail(res, 401, '请先登录');
   req.user = u;
   next();
 }
 
-function requireAdmin(req, res, next) {
+function requireAdmin(req, res, next) { /* 〔报告索引：3.1/十 管理员拦截〕 */
   const u = currentUser(req);
   if (!u) return fail(res, 401, '请先登录');
   if (u.role !== 'admin') return fail(res, 403, '需要管理员权限');
@@ -765,7 +765,7 @@ app.delete('/api/admin/bookings/:id', requireAdmin, (req, res) => {
    调用大模型（硅基流动 OpenAI 兼容接口），按人数 / 预算 / 口味从当日菜单里搭配一桌。
    密钥只存在服务端 .env，不暴露给前端。 */
 
-app.post('/api/ai/dish', async (req, res) => {
+app.post('/api/ai/dish', async (req, res) => { /* 〔报告索引：扩展① AI配一桌·密钥不外露〕 */
   const key = process.env.LLM_API_KEY;
   if (!key) return fail(res, 503, 'AI 服务未配置：在项目根目录 .env 里写入 LLM_API_KEY 后重启');
 
@@ -823,7 +823,7 @@ app.post('/api/ai/dish', async (req, res) => {
     const picked = combo.ids.map((id) => byId[id]).filter(Boolean);
     if (!picked.length) return fail(res, 502, 'AI 选的菜不在菜单里');
 
-    const total = picked.reduce((s, d) => s + d.price, 0);
+    const total = picked.reduce((s, d) => s + d.price, 0); /* 〔报告索引：11.2-2 总价服务端实算〕 */
     /* 小模型算不准钱：把理由里带价格/数字的分句剔掉，总价一律以服务端实算为准 */
     const reason = String(combo.reason || '')
       .split(/(?<=[，。；、])/)

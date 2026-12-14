@@ -35,7 +35,7 @@
     return '<span class="wang_badge wang_badge--off">下架</span>';
   }
 
-  function wang_pagerHtml(key, res) {
+  function wang_pagerHtml(key, res) { /* 〔报告索引：效果7 后台分页器〕 */
     const pages = res.pages || 1;
     const cur = res.page || 1;
     const from = Math.max(1, Math.min(cur - 1, pages - 2));
@@ -57,7 +57,7 @@
     if (box) box.innerHTML = wang_pagerHtml(key, res);
   }
 
-  function wang_setView(name) {
+  function wang_setView(name) { /* 〔报告索引：效果2 后台六视图切换〕 */
     wang_admin.view = name;
     ['dash', 'items', 'notes', 'users', 'comments', 'bookings'].forEach(function (k) {
       const el = document.getElementById('wang_view_' + k);
@@ -79,7 +79,7 @@
 
   /* ---------- 仪表盘 ---------- */
 
-  async function wang_loadOverview() {
+  async function wang_loadOverview() { /* 〔报告索引：扩展② ECharts仪表盘〕 */
     const res = await wang_api.adminOverview();
     const d = res.data;
     document.getElementById('wang_s_items').textContent = d.items;
@@ -273,7 +273,7 @@
   /* ---------- 弹窗 ---------- */
 
   function wang_openModal(which) {
-    document.getElementById('wang_modal').hidden = false;
+    document.getElementById('wang_modal').hidden = false; /* 〔报告索引：效果10 编辑模态框〕 */
     document.getElementById('wang_itemForm').hidden = which !== 'item';
     document.getElementById('wang_noteForm').hidden = which !== 'note';
     document.getElementById('wang_userForm').hidden = which !== 'user';
